@@ -281,6 +281,9 @@
   "autoConnectHint": "As soon as you are on the robot’s Wi-Fi",
   "fillScreen": "Picture fills the screen",
   "fillScreenHint": "Edges are cut off",
+  "look": "Design",
+  "lookClear": "Clean",
+  "lookComic": "Comic",
   "language": "Language",
   "languageSystem": "Same as device",
   "languageGerman": "Deutsch",
@@ -310,7 +313,7 @@
   "licenses": "Licences",
   "licenseIntro": "Parts of the logic come from an MIT-licensed Python program by zuiko9",
   "licensePackages": "Other packages",
-  "licenseFonts": "Fonts Gabarito and Figtree",
+  "licenseFonts": "Fonts Gabarito, Figtree, Anton and Oswald",
   "licensePython": "Python program",
   "diagTcp": "TCP {port}",
   "@diagTcp": {

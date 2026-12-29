@@ -6,6 +6,9 @@ enum ControlMode { joystick, arrows, tilt }
 
 enum LanguageChoice { system, de, en }
 
+/// The appearance of the whole app.
+enum LookChoice { clear, comic }
+
 /// All settings of the user. Always valid: wrong stored values become the
 /// default.
 class AppSettings {
@@ -22,6 +25,7 @@ class AppSettings {
     this.haptics = true,
     this.autoConnect = true,
     this.fillScreen = true,
+    this.look = LookChoice.clear,
     this.language = LanguageChoice.system,
     this.hasConnected = false,
   });
@@ -62,6 +66,7 @@ class AppSettings {
       haptics: flag('haptics', standard.haptics),
       autoConnect: flag('autoConnect', standard.autoConnect),
       fillScreen: flag('fillScreen', standard.fillScreen),
+      look: choice('look', LookChoice.values) ?? standard.look,
       language: choice('locale', LanguageChoice.values) ?? standard.language,
       hasConnected: flag('hasConnected', standard.hasConnected),
     );
@@ -81,6 +86,7 @@ class AppSettings {
   final bool haptics;
   final bool autoConnect;
   final bool fillScreen;
+  final LookChoice look;
   final LanguageChoice language;
 
   /// Not a choice of the user: there was a working connection before.
@@ -109,6 +115,7 @@ class AppSettings {
     'haptics': haptics,
     'autoConnect': autoConnect,
     'fillScreen': fillScreen,
+    'look': look.name,
     'locale': language.name,
     if (hasConnected) 'hasConnected': true,
   };
@@ -127,6 +134,7 @@ class AppSettings {
     bool? haptics,
     bool? autoConnect,
     bool? fillScreen,
+    LookChoice? look,
     LanguageChoice? language,
     bool? hasConnected,
   }) {
@@ -145,6 +153,7 @@ class AppSettings {
       haptics: haptics ?? this.haptics,
       autoConnect: autoConnect ?? this.autoConnect,
       fillScreen: fillScreen ?? this.fillScreen,
+      look: look ?? this.look,
       language: language ?? this.language,
       hasConnected: hasConnected ?? this.hasConnected,
     );

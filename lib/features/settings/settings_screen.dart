@@ -10,6 +10,7 @@ import '../../ui/app_rows.dart';
 import '../../ui/app_text.dart';
 import 'address_card.dart';
 import 'language_screen.dart';
+import 'look_card.dart';
 import 'source_card.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -47,6 +48,7 @@ class SettingsScreen extends StatelessWidget {
         return AppPage(
           title: texts.settings,
           children: [
+            LookCard(settings: settings),
             AddressCard(settings: settings, isLocked: session.link.isActive),
             AppCard.rows(
               rows: [

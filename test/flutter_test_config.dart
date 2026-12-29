@@ -13,6 +13,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   const families = {
     'Gabarito': ['Bold', 'ExtraBold'],
     'Figtree': ['Medium', 'SemiBold'],
+    'Anton': ['Regular'],
+    'Oswald': ['Medium', 'SemiBold'],
   };
   for (final MapEntry(key: family, value: weights) in families.entries) {
     final loader = FontLoader(family);

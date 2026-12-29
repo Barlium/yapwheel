@@ -40,6 +40,7 @@ for the ID to find more.
 | N-12 | German and English | `lib/features/settings/language_screen.dart` | `test/features/settings_test.dart` | N-12 the language changes at once |
 | N-13 | Button for the source code | `lib/features/settings/source_card.dart` | `test/features/settings_test.dart` | N-13 source code opens the browser at once without the robot |
 | N-14 | Privacy text offline | `lib/features/settings/legal_screen.dart` | `test/ui/privacy_test.dart` | N-14 PRIVACY.md says the same as the app |
+| N-15 | Two looks: Clean and Comic | `lib/features/settings/look_card.dart` | `test/features/look_test.dart` | N-15 the look changes at once and is saved |
 | SAFE-1 | Locked until the first status | `lib/core/control/control_engine.dart` | `test/core/control/control_engine_test.dart` | SAFE-1 driving stays locked until the first status |
 | SAFE-2 | Locks after 2 s without a status | `lib/core/control/control_engine.dart` | `test/core/control/control_engine_test.dart` | SAFE-2 status 1999 ms old: driving, 2001 ms: neutral |
 | SAFE-3 | Locks after 0.75 s without the screens | `lib/core/control/control_engine.dart` | `test/network/control_isolate_test.dart` | SAFE-3 a blocked main isolate stops the robot |

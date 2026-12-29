@@ -28,10 +28,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Gabarito and Figtree (SIL Open Font License 1.1)
+## Gabarito, Figtree, Anton and Oswald (SIL Open Font License 1.1)
 
 The files in `assets/fonts/` are single weights, made from the original variable
-fonts with fontTools. Nothing else was changed.
+fonts with fontTools. Nothing else was changed. Anton is unmodified.
 
 ```text
 Gabarito
@@ -39,6 +39,12 @@ Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gab
 
 Figtree
 Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+
+Anton
+Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+
+Oswald
+Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

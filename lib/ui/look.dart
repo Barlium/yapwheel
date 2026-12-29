@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'clear_look.dart';
+import 'comic_look.dart';
 import 'palette.dart';
 import 'text_role.dart';
 
@@ -54,6 +55,7 @@ abstract class AppLook {
   const AppLook();
 
   static const AppLook clear = ClearLook();
+  static const AppLook comic = ComicLook();
 
   static AppLook of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LookScope>()?.look ?? clear;

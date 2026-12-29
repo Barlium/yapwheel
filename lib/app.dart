@@ -31,6 +31,11 @@ const _systemBars = SystemUiOverlayStyle(
   systemNavigationBarContrastEnforced: false,
 );
 
+AppLook lookOf(LookChoice choice) => switch (choice) {
+  LookChoice.clear => AppLook.clear,
+  LookChoice.comic => AppLook.comic,
+};
+
 /// Root widget. Built on plain widgets, independent of Material and Cupertino.
 class YapwheelApp extends StatefulWidget {
   const YapwheelApp({super.key, required this.services});
@@ -70,7 +75,7 @@ class _YapwheelAppState extends State<YapwheelApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: widget.services.settings,
     builder: (context, settings, home) => LookScope(
-      look: AppLook.clear,
+      look: lookOf(settings.look),
       child: Builder(builder: (context) => _app(context, settings, home!)),
     ),
     child: _Home(widget.services),

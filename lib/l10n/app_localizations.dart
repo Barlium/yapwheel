@@ -1049,6 +1049,24 @@ abstract class AppLocalizations {
   /// **'Edges are cut off'**
   String get fillScreenHint;
 
+  /// No description provided for @look.
+  ///
+  /// In en, this message translates to:
+  /// **'Design'**
+  String get look;
+
+  /// No description provided for @lookClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean'**
+  String get lookClear;
+
+  /// No description provided for @lookComic.
+  ///
+  /// In en, this message translates to:
+  /// **'Comic'**
+  String get lookComic;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
@@ -1184,7 +1202,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseFonts.
   ///
   /// In en, this message translates to:
-  /// **'Fonts Gabarito and Figtree'**
+  /// **'Fonts Gabarito, Figtree, Anton and Oswald'**
   String get licenseFonts;
 
   /// No description provided for @licensePython.

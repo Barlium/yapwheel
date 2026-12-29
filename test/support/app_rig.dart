@@ -66,7 +66,6 @@ class AppRig {
     List<Uint8List> frames = const [],
     this.asksForLocalNetwork = false,
     this.connectRetryWindow = Duration.zero,
-    this.look = AppLook.clear,
     Uri? repository,
   }) {
     clock = WidgetClock(tester);
@@ -86,7 +85,6 @@ class AppRig {
   }
 
   final WidgetTester tester;
-  final AppLook look;
   final bool asksForLocalNetwork;
   final Duration connectRetryWindow;
   final scheduler = const SystemScheduler();
@@ -151,8 +149,10 @@ class AppRig {
   }) async {
     setScreen(size);
     await tester.pumpWidget(
-      LookScope(
-        look: look,
+      ValueListenableBuilder(
+        valueListenable: settings,
+        builder: (context, values, child) =>
+            LookScope(look: lookOf(values.look), child: child!),
         child: Builder(
           builder: (context) =>
               _app(context, child, padding, textScale, locale, screenReader),
@@ -170,7 +170,7 @@ class AppRig {
     Locale locale,
     bool screenReader,
   ) => WidgetsApp(
-    color: look.colors.ink,
+    color: AppLook.of(context).colors.ink,
     debugShowCheckedModeBanner: false,
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,

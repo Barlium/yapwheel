@@ -26,6 +26,7 @@ void main() {
       'haptics': true,
       'autoConnect': true,
       'fillScreen': true,
+      'look': 'clear',
       'locale': 'system',
     });
     expect(settings.controlMode(), ControlMode.joystick);
@@ -47,6 +48,7 @@ void main() {
       haptics: false,
       autoConnect: false,
       fillScreen: false,
+      look: LookChoice.comic,
       language: LanguageChoice.en,
     );
     await SettingsRepository(store).update(changed);
@@ -63,11 +65,24 @@ void main() {
       'controlMode': 'telepathy',
       'leftHanded': 'yes',
       'haptics': null,
+      'look': 'shiny',
       'locale': 7,
     });
     expect(settings.toStored(), const AppSettings().toStored());
     expect((await loaded({'strength': 0})).strength, 6);
     expect((await loaded({'strength': 1 << 40})).strength, 6);
+  });
+
+  test('N-15 the look is saved, everything unknown is clear', () async {
+    for (final look in LookChoice.values) {
+      final store = FakeSettingsStore();
+      await SettingsRepository(store).update(AppSettings(look: look));
+      expect((await loaded(store.values)).look, look);
+    }
+    expect((await loaded({'look': 'comic'})).look, LookChoice.comic);
+    for (final wrong in ['Comic', '', 1, true, null]) {
+      expect((await loaded({'look': wrong})).look, LookChoice.clear);
+    }
   });
 
   test('N-07 the speed never exceeds the limit', () async {

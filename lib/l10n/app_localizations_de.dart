@@ -554,6 +554,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fillScreenHint => 'Ränder werden abgeschnitten';
 
   @override
+  String get look => 'Design';
+
+  @override
+  String get lookClear => 'Klar';
+
+  @override
+  String get lookComic => 'Comic';
+
+  @override
   String get language => 'Sprache';
 
   @override
@@ -626,7 +635,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get licensePackages => 'Weitere Pakete';
 
   @override
-  String get licenseFonts => 'Schriften Gabarito und Figtree';
+  String get licenseFonts => 'Schriften Gabarito, Figtree, Anton und Oswald';
 
   @override
   String get licensePython => 'Python-Programm';
