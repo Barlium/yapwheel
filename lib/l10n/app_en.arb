@@ -1,0 +1,404 @@
+{
+  "@@locale": "en",
+  "appTitle": "Yapwheel",
+  "appTagline": "Unofficial remote control app for a one-wheeled RC robot: drive it, see through its camera and talk through it.",
+  "back": "Back",
+  "cancel": "Cancel",
+  "ok": "Got it",
+  "save": "Save",
+  "delete": "Delete",
+  "settings": "Settings",
+  "startTitle": "Switch on the robot and connect",
+  "switchStep": "Switch on the robot",
+  "switchRun": "1 / Run",
+  "switchRunTitle": "Drive",
+  "switchRunHint": "Stand it upright",
+  "switchOn": "2 / On",
+  "switchOnTitle": "Camera only",
+  "switchOnHint": "Stays in place",
+  "wifiStep": "The robot’s Wi-Fi",
+  "wifiStepHint": "Its name usually starts with CL4P-TP. “No internet” is normal.",
+  "openWifiSettings": "Open Wi-Fi settings",
+  "addressStep": "Address",
+  "change": "Change",
+  "connect": "Connect",
+  "tryWithoutRobot": "Try without a robot",
+  "wifiGuideTitle": "Choose the robot’s Wi-Fi",
+  "wifiGuideText": "Open Settings, tap Wi-Fi, choose CL4P-TP.",
+  "wifiSettingsFailed": "The Wi-Fi settings cannot be opened. Please open them yourself.",
+  "connectingTitle": "Connecting",
+  "stepControl": "Controls",
+  "stepControlBusy": "Setting up the connection",
+  "stepControlDone": "Connected",
+  "stepStatus": "Status from the robot",
+  "stepStatusBusy": "Waiting for the first message",
+  "stepStatusIdle": "Comes next",
+  "stepStatusDone": "Received",
+  "stepCamera": "Camera",
+  "stepCameraIdle": "Starts afterwards",
+  "stepCameraBusy": "Starting",
+  "stepCameraDone": "Picture is here",
+  "stepDoneLabel": "done",
+  "stepBusyLabel": "in progress",
+  "stepIdleLabel": "not started",
+  "connectingHint": "Driving is unlocked once the robot reports its status.",
+  "connectingSlow": "The robot answers but sends no status. Check the switch and stand the robot upright. You can keep waiting.",
+  "failureTitle": "No connection",
+  "failureText": "No robot answers at {host}.",
+  "@failureText": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "failureLost": "The connection to {host} was lost.",
+  "@failureLost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "helpWifi": "Are you on the robot’s Wi-Fi?",
+  "helpWifiText": "You cannot reach it from another network.",
+  "helpSwitch": "Is the switch on 1 or 2?",
+  "helpSwitchText": "On 1 it switches itself off unless it stands upright.",
+  "helpPermission": "May Yapwheel use the local network?",
+  "helpPermissionText": "iPhone: Settings, Privacy, Local Network.",
+  "helpOther": "Is another device connected?",
+  "helpOtherText": "Close the control app there and try again.",
+  "showDiagnostics": "View diagnostics",
+  "connectAgain": "Connect again",
+  "statusConnected": "Connected",
+  "statusLost": "No signal",
+  "statusPractice": "Practice",
+  "disconnect": "Disconnect",
+  "battery": "Battery",
+  "wifi": "Wi-Fi",
+  "batteryValue": "~{percent}%",
+  "@batteryValue": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "batterySemantics": "Battery about {percent} percent",
+  "@batterySemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "batteryUnknown": "Battery unknown",
+  "wifiSemantics": "Wi-Fi signal {wifi} of 6",
+  "@wifiSemantics": {
+    "placeholders": {
+      "wifi": {
+        "type": "int"
+      }
+    }
+  },
+  "wifiUnknown": "Wi-Fi signal unknown",
+  "unknownValue": "–",
+  "takePhoto": "Save photo",
+  "photoSaved": "Photo saved",
+  "photoDenied": "Yapwheel may not save photos. Allow it in your phone’s settings.",
+  "photoFull": "No space for the photo. Free some up and try again.",
+  "photoFailed": "The photo was not saved. Try again.",
+  "driveSettings": "Drive settings",
+  "stop": "Stop",
+  "talk": "Talk",
+  "talkHint": "Hold to talk through the robot",
+  "talkNotice": "Your voice comes out of the robot. Release to stop.",
+  "sounds": "Sounds",
+  "soundNotice": "“{name}” is playing on the robot.",
+  "@soundNotice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "speed": "Speed",
+  "modeJoystick": "Joystick",
+  "modeArrows": "Arrows",
+  "modeTilt": "Tilt",
+  "forward": "Forwards",
+  "backward": "Backwards",
+  "left": "Left",
+  "right": "Right",
+  "tiltHold": "Hold and\ntilt your phone",
+  "tiltHoldSemantics": "Hold and tilt your phone",
+  "tiltMissing": "This device has no motion sensor. Use joystick or arrows.",
+  "cameraFrozen": "Camera picture frozen for {seconds} s. Controls still work.",
+  "@cameraFrozen": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "cameraWaiting": "Waiting for the camera picture. You can already drive.",
+  "lostTitle": "The robot is not responding",
+  "lostText": "Driving is locked. You can drive on as soon as a status arrives again.",
+  "reconnecting": "Reconnecting",
+  "micReasonTitle": "Allow the microphone",
+  "micReasonTalk": "To play your voice through the robot, Yapwheel needs the microphone. The sound only goes to the robot.",
+  "micReasonRecord": "To record, Yapwheel needs the microphone. The recording stays on this device.",
+  "continueLabel": "Continue",
+  "micDenied": "Talking needs the microphone. Everything else keeps working.",
+  "micBlocked": "The microphone is blocked. Allow it in your phone’s settings.",
+  "micBusy": "The microphone is not available right now. Close other apps that use it.",
+  "micLost": "The microphone was interrupted. Press Talk again.",
+  "audioSendFailed": "The sound does not reach the robot. Check the connection.",
+  "openAppSettings": "Open phone settings",
+  "soundsIntro": "The robot plays your own recordings through its speaker.",
+  "soundsEmpty": "No sounds yet. Record one or import a WAV file.",
+  "soundPlay": "Play {name}",
+  "@soundPlay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "soundStop": "Stop {name}",
+  "@soundStop": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "soundMore": "Edit {name}",
+  "@soundMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "soundRemaining": "Playing, {seconds} s left",
+  "@soundRemaining": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "soundLength": "{length} s",
+  "@soundLength": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "soundNeedsRobot": "Connect the robot to play sounds.",
+  "volume": "Volume",
+  "percentValue": "{percent}%",
+  "@percentValue": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "importFile": "Import file",
+  "recordNew": "Record new",
+  "recording": "Recording, {seconds} s",
+  "@recording": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "recordStop": "Stop recording",
+  "recordingName": "Recording {count}",
+  "@recordingName": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rename": "Rename",
+  "soundName": "Name",
+  "nameEmpty": "Enter a name.",
+  "deleteTitle": "Delete “{name}”?",
+  "@deleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteText": "The sound will be gone.",
+  "wavNotWav": "This is not a WAV file. Yapwheel can only import WAV.",
+  "wavUnsupported": "This WAV format does not work. Save the file as a regular PCM WAV.",
+  "wavBroken": "The file is damaged. Use another one.",
+  "wavEmpty": "There is no sound in the file.",
+  "wavTooLong": "The sound is too long. 60 seconds at most.",
+  "wavTooBig": "The file is too big. 50 MB at most.",
+  "importFailed": "The file cannot be read. Try another one.",
+  "storageFull": "No space left. Delete a sound or free up space on your device.",
+  "recordTooShort": "The recording was too short. Try again.",
+  "driveSettingsTitle": "Driving and talking",
+  "controlMode": "Controls",
+  "speedOf": "{value} of {max}",
+  "@speedOf": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      },
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "speedLimit": "Speed limit",
+  "speedLimitHint": "Child-safe: the slider goes no higher.",
+  "talkLevel": "Talk volume",
+  "talkLevelHint": "Turn it down if it whistles.",
+  "leftHanded": "Left-handed",
+  "leftHandedHint": "Joystick on the right, Talk on the left",
+  "haptics": "Vibration",
+  "hapticsHint": "When you set off, stop or get locked",
+  "invertThrottle": "Invert throttle",
+  "invertThrottleHint": "Swap forwards and backwards",
+  "invertSteering": "Invert steering",
+  "invertSteeringHint": "Swap left and right",
+  "robotAddress": "Robot address",
+  "robotAddressHint": "Only change it if yours has a different one.",
+  "addressEmpty": "Enter an address.",
+  "addressInvalid": "Address or name only, without port, slash or spaces.",
+  "addressLocked": "Disconnect first to change it.",
+  "autoConnect": "Connect automatically",
+  "autoConnectHint": "As soon as you are on the robot’s Wi-Fi",
+  "fillScreen": "Picture fills the screen",
+  "fillScreenHint": "Edges are cut off",
+  "language": "Language",
+  "languageSystem": "Same as device",
+  "languageGerman": "Deutsch",
+  "languageEnglish": "English",
+  "practiceMode": "Practice mode",
+  "practiceHint": "Without a robot",
+  "practiceFailed": "Practice mode does not start. Close the app and try again.",
+  "diagnostics": "Diagnostics",
+  "legal": "Licences and privacy",
+  "openSource": "Free and open source",
+  "sourceCode": "Source code",
+  "sourceOfflineTitle": "The robot’s Wi-Fi has no internet",
+  "sourceOfflineText": "The page loads once you are back on a network with internet.",
+  "openAnyway": "Open anyway",
+  "linkFailedTitle": "The browser does not open",
+  "linkFailedText": "Copy the address and open it yourself: {url}",
+  "@linkFailedText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "copyAddress": "Copy address",
+  "unofficial": "Unofficial app. Not a product of Gearbox or 2K.",
+  "privacy": "Privacy",
+  "licenses": "Licences",
+  "licenseIntro": "Parts of the logic come from an MIT-licensed Python program by zuiko9",
+  "licensePackages": "Other packages",
+  "licenseFonts": "Fonts Barlow and Barlow Condensed",
+  "licensePython": "Python program",
+  "diagTcp": "TCP {port}",
+  "@diagTcp": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "diagHttp": "HTTP {port}",
+  "@diagHttp": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "diagUdp": "UDP {port}",
+  "@diagUdp": {
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "diagStatus": "Status",
+  "diagStatusAge": "last {age} s ago",
+  "@diagStatusAge": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "diagStatusNever": "none yet",
+  "diagFresh": "Fresh",
+  "diagStale": "Stale",
+  "diagNone": "–",
+  "diagDisconnected": "Disconnected",
+  "diagConnecting": "Connecting",
+  "diagFps": "{fps} fps",
+  "@diagFps": {
+    "placeholders": {
+      "fps": {
+        "type": "int"
+      }
+    }
+  },
+  "diagReady": "Ready",
+  "diagTalking": "Sending",
+  "diagLastStatus": "Last status packet",
+  "diagLastSent": "Last sent",
+  "diagNoPacket": "No packet yet",
+  "diagStatusDecoded": "Battery {battery}%, Wi-Fi {wifi} of 6",
+  "@diagStatusDecoded": {
+    "placeholders": {
+      "battery": {
+        "type": "int"
+      },
+      "wifi": {
+        "type": "int"
+      }
+    }
+  },
+  "diagStatusOdd": "Battery byte {battery}, Wi-Fi byte {wifi}",
+  "@diagStatusOdd": {
+    "placeholders": {
+      "battery": {
+        "type": "int"
+      },
+      "wifi": {
+        "type": "int"
+      }
+    }
+  },
+  "diagStandstill": "Standing still",
+  "diagAxes": "Throttle {throttle}, steering {steering}",
+  "@diagAxes": {
+    "placeholders": {
+      "steering": {
+        "type": "String"
+      },
+      "throttle": {
+        "type": "String"
+      }
+    }
+  },
+  "diagMessages": "Messages",
+  "diagShare": "Share report",
+  "diagShareFailed": "The report cannot be shared."
+}

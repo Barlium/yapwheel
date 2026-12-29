@@ -1,0 +1,3 @@
+NSLocalNetworkUsageDescription = "Yapwheel controls your robot over its own Wi-Fi.";
+NSMicrophoneUsageDescription = "Yapwheel plays your voice through the robot and records your own sounds.";
+NSPhotoLibraryAddUsageDescription = "Yapwheel saves photos of the camera picture to your library.";

@@ -1,0 +1,3 @@
+NSLocalNetworkUsageDescription = "Yapwheel steuert deinen Roboter über dessen eigenes WLAN.";
+NSMicrophoneUsageDescription = "Yapwheel spielt deine Stimme über den Roboter ab und nimmt eigene Sounds auf.";
+NSPhotoLibraryAddUsageDescription = "Yapwheel speichert Fotos des Kamerabilds in deiner Galerie.";
