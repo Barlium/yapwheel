@@ -4,6 +4,17 @@ All notable changes. Versions follow [SemVer](https://semver.org).
 
 ## [Unreleased]
 
+### Added
+
+- Second look "Comic" with ink lines, hard shadows and dots. Choose it at the
+  top of the settings, it works at once and also while driving.
+
+### Changed
+
+- The look "Clean" uses the fonts Gabarito and Figtree instead of Barlow.
+- Very large system texts no longer break words in the middle on phones from
+  390 dp wide.
+
 ## [1.0.0] - 2026-12-29
 
 Not yet tested on a real robot.

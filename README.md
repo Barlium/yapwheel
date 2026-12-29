@@ -15,12 +15,21 @@ simulator. If you own the robot, please go through
 |---|---|---|---|
 | ![Start screen](docs/screenshots/start.png) | ![Cockpit in portrait](docs/screenshots/cockpit_portrait.png) | ![Sounds](docs/screenshots/sounds.png) | ![Settings](docs/screenshots/settings.png) |
 
+The same app in the look "Comic", chosen in the settings:
+
+![Cockpit in the comic look](docs/screenshots/comic_cockpit_joystick.png)
+
+| Connect | Portrait | Sounds | Settings |
+|---|---|---|---|
+| ![Start screen, comic](docs/screenshots/comic_start.png) | ![Cockpit in portrait, comic](docs/screenshots/comic_cockpit_portrait.png) | ![Sounds, comic](docs/screenshots/comic_sounds.png) | ![Settings, comic](docs/screenshots/comic_settings.png) |
+
 ## What it can do
 
 - Drive with a joystick, arrows, by tilting the phone or with a keyboard
 - Live camera picture, photos into your gallery
 - Talk through the robot, play your own recordings and WAV files
 - Speed limit for children, left-handed layout, German and English
+- Two looks: Clean and Comic
 - Practice mode without a robot
 - No account, no advertising, no tracking, see [PRIVACY.md](PRIVACY.md)
 

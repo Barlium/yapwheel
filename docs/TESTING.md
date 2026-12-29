@@ -10,6 +10,13 @@ show that a real robot behaves that way. See [ROBOT_TEST.md](ROBOT_TEST.md).
   packets, 200 camera frames, 50 battery runs, 50 cut up status streams and 20
   sound blocks. Never change these files to make a test green.
 
+## Two looks
+
+All safety tests of the cockpit, the golden images, the checks at 200 % text size
+and the guidelines for contrast, labels and touch size run in both looks.
+`look_test.dart` changes the look while driving: no axis changes and the
+connection stays.
+
 ## Cross-check with the Python original
 
 On 29 December 2026 the original Python classes for control and camera ran
@@ -54,9 +61,20 @@ Results on 29 December 2026 with an Android 14 emulator (arm64, no window):
 | Connect, drive in all three modes, stop, talk, photo, sound, lost signal, disconnect | ok |
 | Practice mode | ok |
 | Release APK starts and drives in practice mode without any network | ok |
-| Pictures shown in the profile build | 20 per second, all that the simulator sends |
-| Building a frame | 0.3 ms median, 0.9 ms for 90 % |
-| Drawing a frame | 15.5 ms median, 22.5 ms for 90 % |
+
+The profile build in both looks on the same emulator, 30 December 2026:
+
+| Measured | Clean | Comic |
+|---|---|---|
+| Pictures shown, the simulator sends 20 per second | 19.9 | 20.1 |
+| Building a frame, median / 90 % | 0.2 / 0.4 ms | 0.3 / 0.7 ms |
+| Drawing a frame, median / 90 % | 14.5 / 17.7 ms | 16.4 / 18.7 ms |
+
+The long test in `app_test.dart` needs a running microphone in the emulator. Do
+not start it with `-no-audio`. `flutter test` removes the app at the end, so the
+microphone has to be allowed again before every run. Shortly after starting the
+emulator the test still timed out three times while waiting for sound (twice for
+the voice, once for a recording). After that it passed every time it was loaded.
 
 A real phone was not measured. From moving the joystick to the packet at the
 simulator it takes less than 50 ms, checked by `control_isolate_test.dart`.

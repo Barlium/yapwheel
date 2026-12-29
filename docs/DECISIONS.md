@@ -28,3 +28,8 @@ Choices that are not obvious from the code, newest last.
 | 22 | The practice robot forgets old packets. | The simulator keeps everything for tests, which would grow without end in the app. |
 | 23 | The report is always English. | It is read by developers. |
 | 24 | The voice is sent every 58 ms, with at most four packets waiting. | On an Android emulator the microphone gave 700 ms of sound within 200 ms. Sending that at once does not match the protocol. |
+| 25 | One `AppLook` object decides all colours, text styles and shapes. Features only say what they show and never ask which look is active. | Two looks with `if` in every screen would drift apart, and a third would be impossible. |
+| 26 | Everything to touch has the same place and size in both looks. | Fingers remember where Stop is. Shadows, tilted texts and the star behind Talk are only paint. |
+| 27 | All comic shapes are painted by code with fixed seeds, no pictures. | Sharp on every screen, the same in every test, and clearly our own work. |
+| 28 | A single edge of ink around light letters is made of four shadows without blur. | A real outline needs every text twice, which screen readers and tests would see. |
+| 29 | Headlines grow to at most 1.5 times with the system text size. | They are large already. At 200 % single words did not fit into a line. |

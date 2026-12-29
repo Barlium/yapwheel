@@ -15,12 +15,21 @@ Simulator gebaut und geprüft. Hast du den Roboter, geh bitte
 |---|---|---|---|
 | ![Startbildschirm](docs/screenshots/start.png) | ![Cockpit im Hochformat](docs/screenshots/cockpit_portrait.png) | ![Sounds](docs/screenshots/sounds.png) | ![Einstellungen](docs/screenshots/settings.png) |
 
+Dieselbe App im Design „Comic“, umschaltbar in den Einstellungen:
+
+![Cockpit im Comic-Design](docs/screenshots/comic_cockpit_joystick.png)
+
+| Verbinden | Hochformat | Sounds | Einstellungen |
+|---|---|---|---|
+| ![Startbildschirm, Comic](docs/screenshots/comic_start.png) | ![Cockpit im Hochformat, Comic](docs/screenshots/comic_cockpit_portrait.png) | ![Sounds, Comic](docs/screenshots/comic_sounds.png) | ![Einstellungen, Comic](docs/screenshots/comic_settings.png) |
+
 ## Was sie kann
 
 - Fahren mit Joystick, Pfeilen, durch Neigen des Handys oder mit Tastatur
 - Kamerabild live, Fotos in deine Galerie
 - Durch den Roboter sprechen, eigene Aufnahmen und WAV-Dateien abspielen
 - Tempo-Grenze für Kinder, Layout für Linkshänder, Deutsch und Englisch
+- Zwei Designs: Klar und Comic
 - Übungsmodus ohne Roboter
 - Kein Konto, keine Werbung, kein Tracking, siehe [PRIVACY.md](PRIVACY.md)
 

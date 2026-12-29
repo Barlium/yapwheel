@@ -10,7 +10,7 @@ lib/
   data/       settings and sounds with validation
   session/    connects core to the screens with ChangeNotifier and ValueNotifier
   features/   screens, one folder each, never importing each other
-  ui/         colours, text styles, shared widgets
+  ui/         the two looks (`look.dart`), shared widgets, comic painters in `ink/`
   l10n/       German and English texts
 ```
 
