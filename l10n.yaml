@@ -5,3 +5,4 @@ nullable-getter: false
 format: true
 # Also the language for devices that speak neither.
 preferred-supported-locales: [en]
+use-named-parameters: true

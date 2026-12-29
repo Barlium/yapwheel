@@ -4,7 +4,7 @@ import 'tappable.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
-enum ButtonLook { main, outline }
+enum ButtonLook { main, outline, dark }
 
 /// Wide button. Grows with the text.
 class AppButton extends StatelessWidget {
@@ -26,7 +26,10 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = isSmall ? 13.0 : AppRadii.largeButton;
-    final isMain = look == ButtonLook.main;
+    final style = AppText.button.copyWith(
+      fontSize: isSmall ? 16 : null,
+      color: look == ButtonLook.dark ? AppColors.paper : null,
+    );
     return Tappable(
       label: label,
       onTap: onTap,
@@ -39,8 +42,14 @@ class AppButton extends StatelessWidget {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: isMain ? AppColors.amber : null,
-            border: isMain ? null : Border.all(color: AppColors.ink, width: 2),
+            color: switch (look) {
+              ButtonLook.main => AppColors.amber,
+              ButtonLook.outline => null,
+              ButtonLook.dark => AppColors.ink,
+            },
+            border: look == ButtonLook.outline
+                ? Border.all(color: AppColors.ink, width: 2)
+                : null,
             borderRadius: BorderRadius.circular(radius),
           ),
           child: Row(
@@ -48,13 +57,7 @@ class AppButton extends StatelessWidget {
             children: [
               if (icon case final icon?) ...[icon, const SizedBox(width: 10)],
               Flexible(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: isSmall
-                      ? AppText.button.copyWith(fontSize: 16)
-                      : AppText.button,
-                ),
+                child: Text(label, textAlign: TextAlign.center, style: style),
               ),
             ],
           ),

@@ -24,7 +24,7 @@ Future<void> editSound(
   final texts = AppLocalizations.of(context);
   final confirmed = await showAppDialog(
     context,
-    title: texts.deleteTitle(sound.name),
+    title: texts.deleteTitle(name: sound.name),
     text: texts.deleteText,
     confirm: texts.delete,
     canCancel: true,

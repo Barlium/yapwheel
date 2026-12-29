@@ -23,7 +23,7 @@ class ReceivedCommand {
 /// Behaves like the robot, without any network. Counts everything a real robot
 /// would not understand in [errors].
 class RobotModel {
-  RobotModel(this._clock, {this.frames = const []});
+  RobotModel(this._clock, {this.frames = const [], this.historyLength});
 
   static const statusInterval = Duration(milliseconds: 200);
   static const cameraInterval = Duration(milliseconds: 50);
@@ -37,6 +37,9 @@ class RobotModel {
 
   /// JPEGs in a circle around the robot. Steering turns through them.
   final List<Uint8List> frames;
+
+  /// How many packets it remembers. Null keeps all of them, for tests.
+  final int? historyLength;
 
   final commands = <ReceivedCommand>[];
   final audioTimes = <Duration>[];
@@ -98,6 +101,12 @@ class RobotModel {
       _heading += previous.steering / ControlLayout.maxAxis * seconds;
     }
     commands.add(command);
+    _forget(commands);
+  }
+
+  void _forget(List<Object> history) {
+    final limit = historyLength;
+    if (limit != null && history.length > limit) history.removeAt(0);
   }
 
   /// Next status message, or null while the robot is silent.
@@ -150,5 +159,7 @@ class RobotModel {
     if (_audioCount - 1 > due + _audioLead) errors.add('audio too fast');
     audioTimes.add(now);
     audioPackets.add(packet);
+    _forget(audioTimes);
+    _forget(audioPackets);
   }
 }

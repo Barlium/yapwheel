@@ -28,7 +28,9 @@ class SoundsScreen extends StatelessWidget {
     );
     if (!allowed) return;
     final library = session.sounds;
-    library.startRecording(texts.recordingName(library.sounds.length + 1));
+    library.startRecording(
+      texts.recordingName(count: library.sounds.length + 1),
+    );
   }
 
   @override
@@ -76,7 +78,7 @@ class SoundsScreen extends StatelessWidget {
         if (library.problem case final problem?)
           _Notice(_problemText(problem, texts)),
         if (recorder.isRecording)
-          _Notice(texts.recording(recorder.length.inSeconds)),
+          _Notice(texts.recording(seconds: recorder.length.inSeconds)),
         if (sounds.isEmpty)
           AppCard(child: Text(texts.soundsEmpty))
         else ...[
@@ -110,7 +112,7 @@ class SoundsScreen extends StatelessWidget {
       min: 10,
       max: 100,
       step: 10,
-      format: texts.percentValue,
+      format: (percent) => texts.percentValue(percent: percent),
       onChanged: (value) =>
           session.settings.update(settings.copyWith(clipLevel: value)),
     ),

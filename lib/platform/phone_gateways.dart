@@ -1,6 +1,8 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/ports/gateways.dart';
 import '../core/ports/stores.dart';
@@ -44,6 +46,35 @@ class SystemFilePicker implements FilePickerGateway {
       );
     } on PlatformException catch (error) {
       throw StorageException(detail: '$error');
+    }
+  }
+}
+
+class SystemShare implements ShareGateway {
+  const SystemShare();
+
+  @override
+  Future<bool> shareText(String text, {required String subject}) async {
+    try {
+      final result = await SharePlus.instance.share(
+        ShareParams(text: text, subject: subject),
+      );
+      return result.status != ShareResultStatus.unavailable;
+    } on PlatformException {
+      return false;
+    }
+  }
+}
+
+class BrowserUrlOpener implements UrlOpener {
+  const BrowserUrlOpener();
+
+  @override
+  Future<bool> open(Uri url) async {
+    try {
+      return await launchUrl(url, mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      return false;
     }
   }
 }

@@ -15,6 +15,7 @@ class RobotStatus {
   /// Raw Wi-Fi byte. Valid values are 0 to 6.
   int get wifi => bytes[StatusLayout.wifiIndex];
 
+  bool get hasValidBattery => battery <= StatusLayout.maxBattery;
   bool get hasValidWifi => wifi <= StatusLayout.maxWifi;
 }
 

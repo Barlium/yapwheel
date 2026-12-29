@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:yapwheel/core/control/link_state.dart';
 import 'package:yapwheel/core/ports/gateways.dart';
 import 'package:yapwheel/core/ports/network_binder.dart';
 import 'package:yapwheel/core/ports/permission_gate.dart';
+import 'package:yapwheel/core/ports/practice_robot.dart';
 import 'package:yapwheel/core/ports/stores.dart';
 import 'package:yapwheel/core/ports/tilt_source.dart';
 
@@ -203,4 +205,24 @@ class FakeSoundStore implements SoundStore {
     _check();
     files.remove(id);
   }
+}
+
+/// Leads to the robot in memory.
+class FakePracticeRobot implements PracticeRobot {
+  bool works = true;
+  bool isRunning = false;
+
+  @override
+  Future<RobotEndpoint> start() async {
+    if (!works) throw const PracticeException('fake');
+    isRunning = true;
+    return const RobotEndpoint(
+      host: '127.0.0.1',
+      localAudioPort: 0,
+      isPractice: true,
+    );
+  }
+
+  @override
+  Future<void> stop() async => isRunning = false;
 }

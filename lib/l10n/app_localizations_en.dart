@@ -147,12 +147,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failureTitle => 'No connection';
 
   @override
-  String failureText(String host) {
+  String failureText({required String host}) {
     return 'No robot answers at $host.';
   }
 
   @override
-  String failureLost(String host) {
+  String failureLost({required String host}) {
     return 'The connection to $host was lost.';
   }
 
@@ -206,12 +206,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wifi => 'Wi-Fi';
 
   @override
-  String batteryValue(int percent) {
+  String batteryValue({required int percent}) {
     return '~$percent%';
   }
 
   @override
-  String batterySemantics(int percent) {
+  String batterySemantics({required int percent}) {
     return 'Battery about $percent percent';
   }
 
@@ -219,7 +219,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get batteryUnknown => 'Battery unknown';
 
   @override
-  String wifiSemantics(int wifi) {
+  String wifiSemantics({required int wifi}) {
     return 'Wi-Fi signal $wifi of 6';
   }
 
@@ -265,7 +265,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sounds => 'Sounds';
 
   @override
-  String soundNotice(String name) {
+  String soundNotice({required String name}) {
     return '“$name” is playing on the robot.';
   }
 
@@ -304,7 +304,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This device has no motion sensor. Use joystick or arrows.';
 
   @override
-  String cameraFrozen(int seconds) {
+  String cameraFrozen({required int seconds}) {
     return 'Camera picture frozen for $seconds s. Controls still work.';
   }
 
@@ -366,27 +366,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soundsEmpty => 'No sounds yet. Record one or import a WAV file.';
 
   @override
-  String soundPlay(String name) {
+  String soundPlay({required String name}) {
     return 'Play $name';
   }
 
   @override
-  String soundStop(String name) {
+  String soundStop({required String name}) {
     return 'Stop $name';
   }
 
   @override
-  String soundMore(String name) {
+  String soundMore({required String name}) {
     return 'Edit $name';
   }
 
   @override
-  String soundRemaining(int seconds) {
+  String soundRemaining({required int seconds}) {
     return 'Playing, $seconds s left';
   }
 
   @override
-  String soundLength(String length) {
+  String soundLength({required String length}) {
     return '$length s';
   }
 
@@ -397,7 +397,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get volume => 'Volume';
 
   @override
-  String percentValue(int percent) {
+  String percentValue({required int percent}) {
     return '$percent%';
   }
 
@@ -408,7 +408,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordNew => 'Record new';
 
   @override
-  String recording(int seconds) {
+  String recording({required int seconds}) {
     return 'Recording, $seconds s';
   }
 
@@ -416,7 +416,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordStop => 'Stop recording';
 
   @override
-  String recordingName(int count) {
+  String recordingName({required int count}) {
     return 'Recording $count';
   }
 
@@ -430,7 +430,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nameEmpty => 'Enter a name.';
 
   @override
-  String deleteTitle(String name) {
+  String deleteTitle({required String name}) {
     return 'Delete “$name”?';
   }
 
@@ -474,7 +474,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controlMode => 'Controls';
 
   @override
-  String speedOf(int max, int value) {
+  String speedOf({required int max, required int value}) {
     return '$value of $max';
   }
 
@@ -590,7 +590,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkFailedTitle => 'The browser does not open';
 
   @override
-  String linkFailedText(String url) {
+  String linkFailedText({required String url}) {
     return 'Copy the address and open it yourself: $url';
   }
 
@@ -620,17 +620,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licensePython => 'Python program';
 
   @override
-  String diagTcp(String port) {
+  String diagTcp({required int port}) {
     return 'TCP $port';
   }
 
   @override
-  String diagHttp(String port) {
+  String diagHttp({required int port}) {
     return 'HTTP $port';
   }
 
   @override
-  String diagUdp(String port) {
+  String diagUdp({required int port}) {
     return 'UDP $port';
   }
 
@@ -638,7 +638,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagStatus => 'Status';
 
   @override
-  String diagStatusAge(String age) {
+  String diagStatusAge({required String age}) {
     return 'last $age s ago';
   }
 
@@ -661,7 +661,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagConnecting => 'Connecting';
 
   @override
-  String diagFps(int fps) {
+  String diagFps({required int fps}) {
     return '$fps fps';
   }
 
@@ -681,12 +681,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagNoPacket => 'No packet yet';
 
   @override
-  String diagStatusDecoded(int battery, int wifi) {
+  String diagStatusDecoded({required int battery, required int wifi}) {
     return 'Battery $battery%, Wi-Fi $wifi of 6';
   }
 
   @override
-  String diagStatusOdd(int battery, int wifi) {
+  String diagStatusOdd({required int battery, required int wifi}) {
     return 'Battery byte $battery, Wi-Fi byte $wifi';
   }
 
@@ -694,7 +694,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagStandstill => 'Standing still';
 
   @override
-  String diagAxes(String steering, String throttle) {
+  String diagAxes({required int steering, required int throttle}) {
     return 'Throttle $throttle, steering $steering';
   }
 

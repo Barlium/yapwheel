@@ -23,3 +23,7 @@ Choices that are not obvious from the code, newest last.
 | 17 | `WRITE_EXTERNAL_STORAGE` up to Android 10. | Without it a photo cannot be saved there. Newer versions need no permission. |
 | 18 | Renaming and deleting sit behind a pencil in each row. | The design shows no place for them, but both are required. |
 | 19 | A sound keeps playing when its screen is closed. | Driving while a sound plays is wanted. Stop, losing the signal and leaving the app end it. |
+| 20 | Texts use named parameters. | Two numbers in one text were once swapped without any error. Named ones cannot be. |
+| 21 | Android backups are off. | Settings and sounds stay on the device, as the privacy text says. |
+| 22 | The practice robot forgets old packets. | The simulator keeps everything for tests, which would grow without end in the app. |
+| 23 | The report is always English. | It is read by developers. |

@@ -6,6 +6,7 @@ import '../core/control/control_session.dart';
 import '../core/control/link_state.dart';
 import '../core/input/drive_input.dart';
 import '../core/ports/gateways.dart';
+import '../core/ports/practice_robot.dart';
 import '../core/ports/tilt_source.dart';
 import '../core/ports/time.dart';
 import '../data/settings_repository.dart';
@@ -70,6 +71,7 @@ class RobotSession extends ChangeNotifier {
   LinkPhase _lastPhase = LinkPhase.disconnected;
   bool _inBackground = false;
   bool _isLeaving = false;
+  bool _isPracticeRunning = false;
 
   LinkState get link => control.state;
   bool get isPractice => control.endpoint?.isPractice ?? false;
@@ -85,6 +87,20 @@ class RobotSession extends ChangeNotifier {
     final values = settings.value;
     final wouldAsk = _ports.asksForLocalNetwork && !values.hasConnected;
     if (values.autoConnect && !wouldAsk) await connect(silent: true);
+  }
+
+  /// N-09: drives the simulator inside the app. False when it cannot start.
+  Future<bool> startPractice() async {
+    await disconnect();
+    try {
+      final endpoint = await _ports.practice.start();
+      _isPracticeRunning = true;
+      await connectTo(endpoint);
+      return true;
+    } on PracticeException catch (error) {
+      control.lastError = '$error';
+      return false;
+    }
   }
 
   /// False where the system does not allow it.
@@ -198,6 +214,10 @@ class RobotSession extends ChangeNotifier {
       if (settings.value.haptics) _ports.haptics.warning();
     }
     _lastPhase = phase;
+    if (!state.isActive && _isPracticeRunning) {
+      _isPracticeRunning = false;
+      unawaited(_ports.practice.stop());
+    }
     if (phase == LinkPhase.ready &&
         !isPractice &&
         !settings.value.hasConnected) {
@@ -232,6 +252,7 @@ class RobotSession extends ChangeNotifier {
     settings.removeListener(_applySettings);
     unawaited(_tilt?.cancel());
     _ticker?.cancel();
+    if (_isPracticeRunning) unawaited(_ports.practice.stop());
     sounds.dispose();
     audio.dispose();
     unawaited(control.dispose());

@@ -9,8 +9,13 @@ import 'features/cockpit/cockpit_screen.dart';
 import 'features/connect/connecting_screen.dart';
 import 'features/connect/failure_screen.dart';
 import 'features/connect/start_screen.dart';
+import 'features/diagnostics/diagnostics_screen.dart';
+import 'features/drive_settings/drive_settings_screen.dart';
+import 'features/settings/legal_screen.dart';
+import 'features/settings/settings_screen.dart';
 import 'features/sounds/sounds_screen.dart';
 import 'l10n/app_localizations.dart';
+import 'ui/app_dialog.dart';
 import 'ui/theme.dart';
 import 'ui/tokens.dart';
 
@@ -95,6 +100,7 @@ class _Home extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = services.session;
+    final pages = _Pages(services, Navigator.of(context));
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) {
@@ -102,13 +108,16 @@ class _Home extends StatelessWidget {
         if (link.showsCockpit) {
           return CockpitScreen(
             session: session,
-            onOpenDriveSettings: () async {},
-            onOpenSounds: () => _open(context, SoundsScreen(session: session)),
+            onOpenDriveSettings: pages.driveSettings,
+            onOpenSounds: pages.sounds,
           );
         }
         if (link.phase == LinkPhase.failed) {
           return _backToStart(
-            FailureScreen(session: session, onOpenDiagnostics: () {}),
+            FailureScreen(
+              session: session,
+              onOpenDiagnostics: pages.diagnostics,
+            ),
           );
         }
         if (link.isActive && !link.isSilent) {
@@ -116,19 +125,61 @@ class _Home extends StatelessWidget {
         }
         return StartScreen(
           session: session,
-          onOpenSettings: () {},
-          onPractice: () {},
+          onOpenSettings: pages.settings,
+          onPractice: pages.practice,
         );
       },
     );
   }
-
-  Future<void> _open(BuildContext context, Widget page) =>
-      Navigator.of(context).push(_pageRoute((_) => page));
 
   Widget _backToStart(Widget screen) => PopScope(
     canPop: false,
     onPopInvokedWithResult: (_, _) => services.session.disconnect(),
     child: screen,
   );
+}
+
+/// Opens the pages above the home screen. The features do not know each other.
+class _Pages {
+  const _Pages(this._services, this._navigator);
+
+  final AppServices _services;
+  final NavigatorState _navigator;
+
+  Future<void> _open(Widget page) =>
+      _navigator.push(_pageRoute<void>((_) => page));
+
+  Future<void> driveSettings() =>
+      _open(DriveSettingsScreen(settings: _services.settings));
+
+  Future<void> sounds() => _open(SoundsScreen(session: _services.session));
+
+  Future<void> diagnostics() => _open(
+    DiagnosticsScreen(session: _services.session, share: _services.share),
+  );
+
+  Future<void> settings() => _open(
+    SettingsScreen(
+      session: _services.session,
+      urls: _services.urls,
+      repository: _services.repository,
+      onOpen: _open,
+      onPractice: practice,
+      onOpenDiagnostics: diagnostics,
+      onOpenLegal: () => _open(LegalScreen(onOpen: _open)),
+    ),
+  );
+
+  Future<void> practice() async {
+    _navigator.popUntil((route) => route.isFirst);
+    if (await _services.session.startPractice()) return;
+    final context = _navigator.context;
+    if (!context.mounted) return;
+    final texts = AppLocalizations.of(context);
+    await showAppDialog(
+      context,
+      title: texts.practiceMode,
+      text: texts.practiceFailed,
+    );
+  }
 }

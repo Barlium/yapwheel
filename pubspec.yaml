@@ -37,6 +37,7 @@ flutter:
   assets:
     - assets/licenses/
     - assets/practice/
+    - assets/privacy/
   fonts:
     - family: Barlow
       fonts:

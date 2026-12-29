@@ -5,6 +5,7 @@ import '../core/ports/gateways.dart';
 import '../core/ports/mic_source.dart';
 import '../core/ports/network_binder.dart';
 import '../core/ports/permission_gate.dart';
+import '../core/ports/practice_robot.dart';
 import '../core/ports/stores.dart';
 import '../core/ports/tilt_source.dart';
 import '../core/ports/time.dart';
@@ -28,6 +29,7 @@ class SessionPorts {
     required this.gallery,
     required this.files,
     required this.soundStore,
+    required this.practice,
     this.convertWav = convertWavInIsolate,
     this.connectRetryWindow = Duration.zero,
     this.asksForLocalNetwork = false,
@@ -48,6 +50,7 @@ class SessionPorts {
   final GallerySink gallery;
   final FilePickerGateway files;
   final SoundStore soundStore;
+  final PracticeRobot practice;
   final WavConverter convertWav;
 
   /// See `ControlSession.retryWindow`.

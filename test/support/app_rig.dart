@@ -66,12 +66,19 @@ class AppRig {
     List<Uint8List> frames = const [],
     this.asksForLocalNetwork = false,
     this.connectRetryWindow = Duration.zero,
+    Uri? repository,
   }) {
     clock = WidgetClock(tester);
     robot = RobotModel(clock, frames: frames);
     network = FakeNetwork(clock, scheduler, model: robot);
     this.settings = SettingsRepository(store)..value = settings;
-    services = AppServices(settings: this.settings, ports: ports);
+    services = AppServices(
+      settings: this.settings,
+      urls: gateways,
+      share: gateways,
+      repository: repository,
+      ports: ports,
+    );
     addTearDown(() {
       expect(robot.errors, isEmpty);
     });
@@ -87,6 +94,7 @@ class AppRig {
   final store = FakeSettingsStore();
   final gate = FakePermissionGate();
   final gateways = FakeGateways();
+  final practice = FakePracticeRobot();
   final soundStore = FakeSoundStore();
   late final mic = FakeMic(scheduler);
   late final WidgetClock clock;
@@ -120,6 +128,7 @@ class AppRig {
     gallery: gateways,
     files: gateways,
     soundStore: soundStore,
+    practice: practice,
     convertWav: (file) async => importWav(file),
     asksForLocalNetwork: asksForLocalNetwork,
     connectRetryWindow: connectRetryWindow,

@@ -68,8 +68,8 @@ class FailureScreen extends StatelessWidget {
             liveRegion: true,
             child: Text(
               link.wasConnected
-                  ? texts.failureLost(host)
-                  : texts.failureText(host),
+                  ? texts.failureLost(host: host)
+                  : texts.failureText(host: host),
               style: AppText.lead,
             ),
           ),

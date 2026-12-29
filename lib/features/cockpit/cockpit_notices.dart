@@ -54,11 +54,11 @@ class CockpitNotice extends StatelessWidget {
     final audio = session.audio;
     if (audio.isTalking) return (texts.talkNotice, false);
     if (session.camera.frozenFor case final frozen?) {
-      return (texts.cameraFrozen(frozen.inSeconds), true);
+      return (texts.cameraFrozen(seconds: frozen.inSeconds), true);
     }
     if (session.camera.isMissing) return (texts.cameraWaiting, true);
     if (audio.controller.activity == AudioActivity.playing) {
-      return (texts.soundNotice(audio.soundName ?? ''), false);
+      return (texts.soundNotice(name: audio.soundName ?? ''), false);
     }
     return (null, false);
   }

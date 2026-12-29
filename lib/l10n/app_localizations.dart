@@ -363,13 +363,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'No robot answers at {host}.'**
-  String failureText(String host);
+  String failureText({required String host});
 
   /// No description provided for @failureLost.
   ///
   /// In en, this message translates to:
   /// **'The connection to {host} was lost.'**
-  String failureLost(String host);
+  String failureLost({required String host});
 
   /// No description provided for @helpWifi.
   ///
@@ -471,13 +471,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'~{percent}%'**
-  String batteryValue(int percent);
+  String batteryValue({required int percent});
 
   /// No description provided for @batterySemantics.
   ///
   /// In en, this message translates to:
   /// **'Battery about {percent} percent'**
-  String batterySemantics(int percent);
+  String batterySemantics({required int percent});
 
   /// No description provided for @batteryUnknown.
   ///
@@ -489,7 +489,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Wi-Fi signal {wifi} of 6'**
-  String wifiSemantics(int wifi);
+  String wifiSemantics({required int wifi});
 
   /// No description provided for @wifiUnknown.
   ///
@@ -573,7 +573,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'“{name}” is playing on the robot.'**
-  String soundNotice(String name);
+  String soundNotice({required String name});
 
   /// No description provided for @speed.
   ///
@@ -645,7 +645,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Camera picture frozen for {seconds} s. Controls still work.'**
-  String cameraFrozen(int seconds);
+  String cameraFrozen({required int seconds});
 
   /// No description provided for @cameraWaiting.
   ///
@@ -747,31 +747,31 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Play {name}'**
-  String soundPlay(String name);
+  String soundPlay({required String name});
 
   /// No description provided for @soundStop.
   ///
   /// In en, this message translates to:
   /// **'Stop {name}'**
-  String soundStop(String name);
+  String soundStop({required String name});
 
   /// No description provided for @soundMore.
   ///
   /// In en, this message translates to:
   /// **'Edit {name}'**
-  String soundMore(String name);
+  String soundMore({required String name});
 
   /// No description provided for @soundRemaining.
   ///
   /// In en, this message translates to:
   /// **'Playing, {seconds} s left'**
-  String soundRemaining(int seconds);
+  String soundRemaining({required int seconds});
 
   /// No description provided for @soundLength.
   ///
   /// In en, this message translates to:
   /// **'{length} s'**
-  String soundLength(String length);
+  String soundLength({required String length});
 
   /// No description provided for @soundNeedsRobot.
   ///
@@ -789,7 +789,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{percent}%'**
-  String percentValue(int percent);
+  String percentValue({required int percent});
 
   /// No description provided for @importFile.
   ///
@@ -807,7 +807,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Recording, {seconds} s'**
-  String recording(int seconds);
+  String recording({required int seconds});
 
   /// No description provided for @recordStop.
   ///
@@ -819,7 +819,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Recording {count}'**
-  String recordingName(int count);
+  String recordingName({required int count});
 
   /// No description provided for @rename.
   ///
@@ -843,7 +843,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Delete “{name}”?'**
-  String deleteTitle(String name);
+  String deleteTitle({required String name});
 
   /// No description provided for @deleteText.
   ///
@@ -921,7 +921,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{value} of {max}'**
-  String speedOf(int max, int value);
+  String speedOf({required int max, required int value});
 
   /// No description provided for @speedLimit.
   ///
@@ -1143,7 +1143,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Copy the address and open it yourself: {url}'**
-  String linkFailedText(String url);
+  String linkFailedText({required String url});
 
   /// No description provided for @copyAddress.
   ///
@@ -1197,19 +1197,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'TCP {port}'**
-  String diagTcp(String port);
+  String diagTcp({required int port});
 
   /// No description provided for @diagHttp.
   ///
   /// In en, this message translates to:
   /// **'HTTP {port}'**
-  String diagHttp(String port);
+  String diagHttp({required int port});
 
   /// No description provided for @diagUdp.
   ///
   /// In en, this message translates to:
   /// **'UDP {port}'**
-  String diagUdp(String port);
+  String diagUdp({required int port});
 
   /// No description provided for @diagStatus.
   ///
@@ -1221,7 +1221,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'last {age} s ago'**
-  String diagStatusAge(String age);
+  String diagStatusAge({required String age});
 
   /// No description provided for @diagStatusNever.
   ///
@@ -1263,7 +1263,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{fps} fps'**
-  String diagFps(int fps);
+  String diagFps({required int fps});
 
   /// No description provided for @diagReady.
   ///
@@ -1299,13 +1299,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Battery {battery}%, Wi-Fi {wifi} of 6'**
-  String diagStatusDecoded(int battery, int wifi);
+  String diagStatusDecoded({required int battery, required int wifi});
 
   /// No description provided for @diagStatusOdd.
   ///
   /// In en, this message translates to:
   /// **'Battery byte {battery}, Wi-Fi byte {wifi}'**
-  String diagStatusOdd(int battery, int wifi);
+  String diagStatusOdd({required int battery, required int wifi});
 
   /// No description provided for @diagStandstill.
   ///
@@ -1317,7 +1317,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Throttle {throttle}, steering {steering}'**
-  String diagAxes(String steering, String throttle);
+  String diagAxes({required int steering, required int throttle});
 
   /// No description provided for @diagMessages.
   ///

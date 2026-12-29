@@ -65,7 +65,7 @@ class TelemetryLabel extends StatelessWidget {
         final wifi = fresh ? session.control.wifi : null;
         final batteryText = battery == null
             ? texts.unknownValue
-            : texts.batteryValue(battery);
+            : texts.batteryValue(percent: battery);
         final wifiText = wifi == null
             ? texts.unknownValue
             : '$wifi/${StatusLayout.maxWifi}';
@@ -75,7 +75,7 @@ class TelemetryLabel extends StatelessWidget {
             _Reading(
               label: battery == null
                   ? texts.batteryUnknown
-                  : texts.batterySemantics(battery),
+                  : texts.batterySemantics(percent: battery),
               text: asWords ? '${texts.battery} $batteryText' : batteryText,
               drawing: asWords ? null : _BatteryPainter(battery ?? 0),
               drawingSize: const Size(28, 15),
@@ -84,7 +84,7 @@ class TelemetryLabel extends StatelessWidget {
             _Reading(
               label: wifi == null
                   ? texts.wifiUnknown
-                  : texts.wifiSemantics(wifi),
+                  : texts.wifiSemantics(wifi: wifi),
               text: asWords ? '${texts.wifi} $wifiText' : wifiText,
               drawing: asWords ? null : _WifiPainter(wifi ?? 0),
               drawingSize: const Size(25, 15),

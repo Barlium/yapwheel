@@ -148,12 +148,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get failureTitle => 'Keine Verbindung';
 
   @override
-  String failureText(String host) {
+  String failureText({required String host}) {
     return 'Unter $host antwortet kein Roboter.';
   }
 
   @override
-  String failureLost(String host) {
+  String failureLost({required String host}) {
     return 'Die Verbindung zu $host ist abgebrochen.';
   }
 
@@ -210,12 +210,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get wifi => 'WLAN';
 
   @override
-  String batteryValue(int percent) {
+  String batteryValue({required int percent}) {
     return '~$percent %';
   }
 
   @override
-  String batterySemantics(int percent) {
+  String batterySemantics({required int percent}) {
     return 'Akku etwa $percent Prozent';
   }
 
@@ -223,7 +223,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get batteryUnknown => 'Akku unbekannt';
 
   @override
-  String wifiSemantics(int wifi) {
+  String wifiSemantics({required int wifi}) {
     return 'WLAN-Signal $wifi von 6';
   }
 
@@ -271,7 +271,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sounds => 'Sounds';
 
   @override
-  String soundNotice(String name) {
+  String soundNotice({required String name}) {
     return '„$name“ läuft auf dem Roboter.';
   }
 
@@ -310,7 +310,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Gerät hat keinen Lagesensor. Nimm Joystick oder Pfeile.';
 
   @override
-  String cameraFrozen(int seconds) {
+  String cameraFrozen({required int seconds}) {
     return 'Kamerabild steht seit $seconds s. Steuerung geht weiter.';
   }
 
@@ -373,27 +373,27 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch keine Sounds. Nimm einen auf oder importiere eine WAV-Datei.';
 
   @override
-  String soundPlay(String name) {
+  String soundPlay({required String name}) {
     return '$name abspielen';
   }
 
   @override
-  String soundStop(String name) {
+  String soundStop({required String name}) {
     return '$name anhalten';
   }
 
   @override
-  String soundMore(String name) {
+  String soundMore({required String name}) {
     return '$name bearbeiten';
   }
 
   @override
-  String soundRemaining(int seconds) {
+  String soundRemaining({required int seconds}) {
     return 'Läuft, noch $seconds s';
   }
 
   @override
-  String soundLength(String length) {
+  String soundLength({required String length}) {
     return '$length s';
   }
 
@@ -405,7 +405,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get volume => 'Lautstärke';
 
   @override
-  String percentValue(int percent) {
+  String percentValue({required int percent}) {
     return '$percent %';
   }
 
@@ -416,7 +416,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recordNew => 'Neu aufnehmen';
 
   @override
-  String recording(int seconds) {
+  String recording({required int seconds}) {
     return 'Aufnahme läuft, $seconds s';
   }
 
@@ -424,7 +424,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recordStop => 'Aufnahme beenden';
 
   @override
-  String recordingName(int count) {
+  String recordingName({required int count}) {
     return 'Aufnahme $count';
   }
 
@@ -438,7 +438,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nameEmpty => 'Gib einen Namen ein.';
 
   @override
-  String deleteTitle(String name) {
+  String deleteTitle({required String name}) {
     return '„$name“ löschen?';
   }
 
@@ -485,7 +485,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get controlMode => 'Steuerung';
 
   @override
-  String speedOf(int max, int value) {
+  String speedOf({required int max, required int value}) {
     return '$value von $max';
   }
 
@@ -601,7 +601,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get linkFailedTitle => 'Der Browser öffnet sich nicht';
 
   @override
-  String linkFailedText(String url) {
+  String linkFailedText({required String url}) {
     return 'Kopier die Adresse und öffne sie selbst: $url';
   }
 
@@ -632,17 +632,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get licensePython => 'Python-Programm';
 
   @override
-  String diagTcp(String port) {
+  String diagTcp({required int port}) {
     return 'TCP $port';
   }
 
   @override
-  String diagHttp(String port) {
+  String diagHttp({required int port}) {
     return 'HTTP $port';
   }
 
   @override
-  String diagUdp(String port) {
+  String diagUdp({required int port}) {
     return 'UDP $port';
   }
 
@@ -650,7 +650,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diagStatus => 'Status';
 
   @override
-  String diagStatusAge(String age) {
+  String diagStatusAge({required String age}) {
     return 'zuletzt vor $age s';
   }
 
@@ -673,7 +673,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diagConnecting => 'Verbinde';
 
   @override
-  String diagFps(int fps) {
+  String diagFps({required int fps}) {
     return '$fps Bilder/s';
   }
 
@@ -693,12 +693,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diagNoPacket => 'Noch kein Paket';
 
   @override
-  String diagStatusDecoded(int battery, int wifi) {
+  String diagStatusDecoded({required int battery, required int wifi}) {
     return 'Akku $battery %, WLAN $wifi von 6';
   }
 
   @override
-  String diagStatusOdd(int battery, int wifi) {
+  String diagStatusOdd({required int battery, required int wifi}) {
     return 'Akku-Byte $battery, WLAN-Byte $wifi';
   }
 
@@ -706,7 +706,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diagStandstill => 'Stillstand';
 
   @override
-  String diagAxes(String steering, String throttle) {
+  String diagAxes({required int steering, required int throttle}) {
     return 'Gas $throttle, Lenkung $steering';
   }
 

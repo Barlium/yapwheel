@@ -43,8 +43,8 @@ class SoundRow extends StatelessWidget {
         children: [
           _PlayButton(
             label: isPlaying
-                ? texts.soundStop(sound.name)
-                : texts.soundPlay(sound.name),
+                ? texts.soundStop(name: sound.name)
+                : texts.soundPlay(name: sound.name),
             isPlaying: isPlaying,
             onTap: canPlay ? () => library.toggle(sound) : null,
           ),
@@ -57,16 +57,17 @@ class SoundRow extends StatelessWidget {
                 Text(
                   isPlaying
                       ? texts.soundRemaining(
-                          (library.remaining.inMilliseconds / 1000).ceil(),
+                          seconds: (library.remaining.inMilliseconds / 1000)
+                              .ceil(),
                         )
-                      : texts.soundLength(seconds),
+                      : texts.soundLength(length: seconds),
                   style: AppText.hint.copyWith(fontFeatures: AppText.tabular),
                 ),
               ],
             ),
           ),
           Tappable(
-            label: texts.soundMore(sound.name),
+            label: texts.soundMore(name: sound.name),
             onTap: () => editSound(context, library, sound),
             child: const SizedBox.square(
               dimension: AppSizes.touch,

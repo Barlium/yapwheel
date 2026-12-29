@@ -1,0 +1,19 @@
+Yapwheel sammelt keine Daten. Es gibt kein Konto, keine Werbung, keine Auswertung deines Verhaltens und keine Absturzberichte an andere.
+
+# Was an den Roboter geht
+Steuerbefehle und der Ton vom Mikrofon gehen nur an den Roboter, mit dem du verbunden bist, und bleiben in seinem lokalen WLAN. Eigene Sounds werden auf demselben Weg abgespielt. Diese Verbindung ist nicht verschlüsselt, weil der Roboter das nicht kann.
+
+# Was vom Roboter kommt
+Kamerabilder, Akkustand und WLAN-Stärke kommen direkt vom Roboter. Yapwheel zeigt sie an und schickt sie nirgendwohin.
+
+# Was auf deinem Gerät bleibt
+Einstellungen und eigene Sounds liegen im geschützten Speicher der App. Fotos liegen in deiner Galerie, wenn du sie speicherst. Löschst du die App, sind Einstellungen und Sounds weg. Auf dem iPhone können sie Teil deiner eigenen Gerätesicherung sein, wenn du die Sicherung bei Apple eingeschaltet hast. Fotos in der Galerie behandelt dein Gerät wie alle anderen Fotos.
+
+# Berechtigungen
+Mikrofon: nur während du sprichst oder einen Sound aufnimmst.
+Lokales Netzwerk und WLAN: um den Roboter zu erreichen.
+Fotos: nur zum Speichern, Yapwheel liest deine Galerie nicht.
+Vibration: für Rückmeldungen beim Fahren.
+
+# Wenn du selbst etwas weitergibst
+Den Diagnosebericht verschickst nur du, und du siehst vorher, wohin. Er enthält die Adresse des Roboters, technische Werte und Fehlermeldungen. Der Knopf „Quellcode“ öffnet deinen Browser. Dort gelten die Regeln der Webseite.
