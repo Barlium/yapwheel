@@ -24,6 +24,7 @@ const _colors = AppPalette(
   ok: Color(0xFF6FD08C),
   error: Color(0xFF8E1F0B),
   focus: _amber,
+  focusEdge: _none,
   cockpit: _ink,
   // Ink at 86 %.
   bar: Color(0xDB14201F),

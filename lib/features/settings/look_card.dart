@@ -31,7 +31,7 @@ class LookCard extends StatelessWidget {
         spacing: 10,
         children: [
           AppText(texts.look, TextRole.label),
-          if (MediaQuery.textScalerOf(context).scale(1) >= 1.4)
+          if (hasLargeText(context))
             ...tiles
           else
             Row(

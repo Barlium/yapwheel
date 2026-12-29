@@ -4,6 +4,7 @@ import 'clear_look.dart';
 import 'comic_look.dart';
 import 'palette.dart';
 import 'text_role.dart';
+import 'tokens.dart';
 
 /// What a [Surface] is for. Every look decides how that is drawn.
 enum SurfaceKind {
@@ -62,8 +63,7 @@ abstract class AppLook {
 
   /// With large texts or little space decoration goes first, never texts.
   static bool isPlain(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(1) >= 1.4 ||
-      MediaQuery.sizeOf(context).shortestSide <= 320;
+      hasLargeText(context) || MediaQuery.sizeOf(context).shortestSide <= 320;
 
   AppPalette get colors;
   RoleStyle text(TextRole role);

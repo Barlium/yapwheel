@@ -29,3 +29,7 @@ abstract final class AppMotion {
   static Duration of(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
 }
+
+/// From here on texts go below each other instead of side by side.
+bool hasLargeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(1) >= 1.4;

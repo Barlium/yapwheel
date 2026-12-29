@@ -30,6 +30,7 @@ class AppPage extends StatelessWidget {
 
   static const _lowScreen = 500.0;
   static const _sideWidth = 264.0;
+  static const _wideSideWidth = 330.0;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +82,9 @@ class AppPage extends StatelessWidget {
                           children: [
                             Expanded(child: content),
                             SizedBox(
-                              width: _sideWidth,
+                              width: hasLargeText(context) && size.width >= 800
+                                  ? _wideSideWidth
+                                  : _sideWidth,
                               child: Center(
                                 child: SingleChildScrollView(
                                   padding: const EdgeInsets.only(right: 20),

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'look.dart';
+import 'palette.dart';
 import 'surface.dart';
 import 'tokens.dart';
 
@@ -82,7 +83,7 @@ class _TappableState extends State<Tappable> {
             child: Pressed(
               isPressed: _pressed && !widget.isFlat,
               child: _focused
-                  ? _withFocusRing(widget.child, look.colors.focus)
+                  ? _withFocusRing(widget.child, look.colors)
                   : widget.child,
             ),
           ),
@@ -91,12 +92,21 @@ class _TappableState extends State<Tappable> {
     );
   }
 
-  Widget _withFocusRing(Widget child, Color color) => DecoratedBox(
-    position: DecorationPosition.foreground,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(widget.borderRadius),
-      border: Border.all(color: color, width: 3),
-    ),
-    child: child,
-  );
+  Widget _withFocusRing(Widget child, AppPalette colors) {
+    DecoratedBox ring(Widget child, Color color, double width, double align) =>
+        DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.borderRadius),
+            border: Border.all(color: color, width: width, strokeAlign: align),
+          ),
+          child: child,
+        );
+    return ring(
+      ring(child, colors.focus, 3, BorderSide.strokeAlignInside),
+      colors.focusEdge,
+      2,
+      BorderSide.strokeAlignOutside,
+    );
+  }
 }

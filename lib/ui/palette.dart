@@ -16,6 +16,7 @@ class AppPalette {
     required this.ok,
     required this.error,
     required this.focus,
+    required this.focusEdge,
     required this.cockpit,
     required this.bar,
     required this.speedBar,
@@ -76,6 +77,9 @@ class AppPalette {
 
   /// Ring around the button that has the keyboard focus.
   final Color focus;
+
+  /// Line around that ring for surfaces of the same colour.
+  final Color focusEdge;
 
   /// Behind the camera picture and the controls in portrait.
   final Color cockpit;

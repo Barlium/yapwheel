@@ -10,6 +10,7 @@ import 'package:yapwheel/features/cockpit/cockpit_screen.dart';
 import 'package:yapwheel/features/connect/start_screen.dart';
 import 'package:yapwheel/features/diagnostics/diagnostics_screen.dart';
 import 'package:yapwheel/features/drive_settings/drive_settings_screen.dart';
+import 'package:yapwheel/features/settings/language_screen.dart';
 import 'package:yapwheel/features/settings/legal_screen.dart';
 import 'package:yapwheel/features/settings/settings_screen.dart';
 import 'package:yapwheel/session/diagnostics.dart';
@@ -404,36 +405,48 @@ void main() {
     await rig.close();
   });
 
-  testWidgets('all pages fit everywhere at 200 %', (tester) async {
-    final rig = AppRig(tester, repository: repository);
-    await rig.connect();
-    final pages = <Widget Function()>[
-      () => settingsScreen(rig),
-      () => DriveSettingsScreen(settings: rig.settings),
-      () => DiagnosticsScreen(session: rig.session, share: rig.gateways),
-      () => LegalScreen(onOpen: (_) {}),
-    ];
-    for (final page in pages) {
-      for (final locale in ['de', 'en']) {
-        for (final size in const [
-          Size(320, 568),
-          Size(568, 320),
-          Size(820, 1180),
-        ]) {
-          await rig.show(
-            page(),
-            size: size,
-            textScale: 2,
-            locale: Locale(locale),
-          );
-          expect(
-            tester.takeException(),
-            isNull,
-            reason: '${page().runtimeType} $locale $size',
-          );
+  for (final look in LookChoice.values) {
+    testWidgets('all pages fit everywhere at 200 %, ${look.name}', (
+      tester,
+    ) async {
+      final rig = AppRig(
+        tester,
+        repository: repository,
+        settings: AppSettings(look: look),
+      );
+      await rig.connect();
+      final pages = <Widget Function()>[
+        () => settingsScreen(rig),
+        () => DriveSettingsScreen(settings: rig.settings),
+        () => DiagnosticsScreen(session: rig.session, share: rig.gateways),
+        () => LegalScreen(onOpen: (_) {}),
+        () => LanguageScreen(settings: rig.settings),
+      ];
+      for (final page in pages) {
+        for (final locale in ['de', 'en']) {
+          for (final size in const [
+            Size(320, 568),
+            Size(568, 320),
+            Size(820, 1180),
+          ]) {
+            await rig.show(
+              page(),
+              size: size,
+              textScale: 2,
+              locale: Locale(locale),
+            );
+            if (hasRoomForWords(size)) {
+              expect(brokenWords(tester), isEmpty, reason: '$locale $size');
+            }
+            expect(
+              tester.takeException(),
+              isNull,
+              reason: '${page().runtimeType} $locale $size',
+            );
+          }
         }
       }
-    }
-    await rig.close();
-  });
+      await rig.close();
+    });
+  }
 }

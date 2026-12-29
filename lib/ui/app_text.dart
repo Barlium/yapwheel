@@ -38,6 +38,15 @@ class AppText extends StatelessWidget {
     return style.copyWith(shadows: isLight ? role.outline ?? [] : []);
   }
 
+  static const _large = 25.0;
+  static const _largestScale = 1.5;
+
+  /// Headlines are large already. Growing less keeps long words in one piece.
+  static TextScaler? _scaler(BuildContext context, RoleStyle role) =>
+      role.style.fontSize! < _large
+      ? null
+      : MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _largestScale);
+
   @override
   Widget build(BuildContext context) {
     final role = AppLook.of(context).text(this.role);
@@ -50,7 +59,7 @@ class AppText extends StatelessWidget {
       style: _styled(role, color),
       textAlign: align ?? role.align,
       maxLines: maxLines,
-      textScaler: scaler,
+      textScaler: scaler ?? _scaler(context, role),
     );
     if (role.tilt == 0 || AppLook.isPlain(context)) return shown;
     return Transform.rotate(

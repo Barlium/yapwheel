@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yapwheel/app.dart';
@@ -54,6 +55,27 @@ Finder findText(String text) => find.byWidgetPredicate(
   (widget) => widget is Text && (widget.semanticsLabel ?? widget.data) == text,
   description: 'text "$text"',
 );
+
+/// Smaller screens have no room for the longest words at 200 %.
+bool hasRoomForWords(Size size) => size.shortestSide >= 390;
+
+/// All shown words that are broken in the middle because they are too wide.
+List<String> brokenWords(WidgetTester tester) => [
+  for (final element in find.byType(RichText).evaluate())
+    if (element.renderObject case final RenderParagraph text)
+      for (final word in RegExp(
+        r'[^\s\-/]+',
+      ).allMatches(text.text.toPlainText()))
+        if (text
+                .getBoxesForSelection(
+                  TextSelection(baseOffset: word.start, extentOffset: word.end),
+                )
+                .map((box) => box.top.round())
+                .toSet()
+                .length >
+            1)
+          word[0]!,
+];
 
 /// The four sounds of the design.
 Future<void> fillSounds(AppRig rig) async {

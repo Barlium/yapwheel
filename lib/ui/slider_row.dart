@@ -33,10 +33,12 @@ class SliderRow extends StatelessWidget {
       children: [
         // The slider itself says label and value.
         ExcludeSemantics(
-          child: Row(
+          // The value goes below a label that needs the whole width.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
             spacing: 12,
             children: [
-              Expanded(child: AppText(label, TextRole.strong)),
+              AppText(label, TextRole.strong),
               AppText(format(value), TextRole.strongNumber),
             ],
           ),

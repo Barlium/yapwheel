@@ -98,8 +98,19 @@ class LinkRow extends StatelessWidget {
       child: Row(
         spacing: 8,
         children: [
-          Expanded(flex: 3, child: AppText(label, TextRole.label)),
-          if (value case final value?)
+          if (value != null && hasLargeText(context))
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppText(label, TextRole.label),
+                  AppText(value!, TextRole.hint),
+                ],
+              ),
+            )
+          else
+            Expanded(flex: 3, child: AppText(label, TextRole.label)),
+          if (value case final value? when !hasLargeText(context))
             Expanded(
               flex: 2,
               child: AppText(value, TextRole.hint, align: TextAlign.end),
@@ -121,8 +132,6 @@ class ChoiceBar<T> extends StatelessWidget {
     required this.onPick,
   });
 
-  static const _stackFromScale = 1.4;
-
   final List<T> values;
   final T selected;
   final String Function(T value) nameOf;
@@ -130,8 +139,7 @@ class ChoiceBar<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stacked =
-        MediaQuery.textScalerOf(context).scale(1) >= _stackFromScale;
+    final stacked = hasLargeText(context);
     final colors = AppLook.of(context).colors;
     final buttons = [for (final value in values) _button(value, colors)];
     return Container(

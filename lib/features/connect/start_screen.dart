@@ -9,6 +9,7 @@ import '../../ui/app_page.dart';
 import '../../ui/app_text.dart';
 import '../../ui/look.dart';
 import '../../ui/surface.dart';
+import '../../ui/tokens.dart';
 import 'wifi_settings.dart';
 
 /// Leads through switching on, Wi-Fi and connecting.
@@ -138,10 +139,15 @@ class _Step extends StatelessWidget {
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [AppText(title, TextRole.rowTitle), child],
+            children: [
+              AppText(title, TextRole.rowTitle),
+              child,
+              if (hasLargeText(context) && trailing != null)
+                Align(alignment: Alignment.centerLeft, child: trailing),
+            ],
           ),
         ),
-        ?trailing,
+        if (!hasLargeText(context)) ?trailing,
       ],
     ),
   );

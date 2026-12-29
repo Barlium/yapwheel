@@ -8,6 +8,7 @@ import 'package:yapwheel/core/audio/wav.dart';
 import 'package:yapwheel/core/ports/permission_gate.dart';
 import 'package:yapwheel/core/ports/stores.dart';
 import 'package:yapwheel/core/protocol/protocol_constants.dart';
+import 'package:yapwheel/data/app_settings.dart';
 import 'package:yapwheel/features/sounds/sounds_screen.dart';
 
 import '../support/app_rig.dart';
@@ -216,24 +217,30 @@ void main() {
     await rig.close();
   });
 
-  testWidgets('fits everywhere at 200 %', (tester) async {
-    final rig = await open(tester);
-    for (final locale in ['de', 'en']) {
-      for (final size in const [
-        Size(320, 568),
-        Size(568, 320),
-        Size(844, 390),
-        Size(820, 1180),
-      ]) {
-        await rig.show(
-          SoundsScreen(session: rig.session),
-          size: size,
-          textScale: 2,
-          locale: Locale(locale),
-        );
-        expect(tester.takeException(), isNull, reason: '$locale $size');
+  for (final look in LookChoice.values) {
+    testWidgets('fits everywhere at 200 %, ${look.name}', (tester) async {
+      final rig = await open(tester);
+      await rig.settings.update(rig.settings.value.copyWith(look: look));
+      for (final locale in ['de', 'en']) {
+        for (final size in const [
+          Size(320, 568),
+          Size(568, 320),
+          Size(844, 390),
+          Size(820, 1180),
+        ]) {
+          await rig.show(
+            SoundsScreen(session: rig.session),
+            size: size,
+            textScale: 2,
+            locale: Locale(locale),
+          );
+          if (hasRoomForWords(size)) {
+            expect(brokenWords(tester), isEmpty, reason: '$locale $size');
+          }
+          expect(tester.takeException(), isNull, reason: '$locale $size');
+        }
       }
-    }
-    await rig.close();
-  });
+      await rig.close();
+    });
+  }
 }
