@@ -9,3 +9,5 @@ Choices that are not obvious from the code, newest last.
 | 3 | Hand-written fakes only, no `mocktail`. | Every interface is small enough. Fakes record calls, so one package less. |
 | 4 | Real sockets and timers live in `lib/platform/io/`, the interfaces in `lib/core/ports/`. The simulator is the only file in `lib/core` that opens sockets itself. | `lib/core` stays replaceable piece by piece, and isolates can create the real versions because these files do not import Flutter. |
 | 5 | The practice room is 32 drawn JPEGs that turn with the steering. | The robot sends JPEG and Flutter cannot encode it. Ready-made files also work on the command line. |
+| 6 | Time limits lock at exactly 2.0 s and 0.75 s, not only after them. | The original treats a status as fresh only below 2 s but locks above 2 s. The stricter reading is the safe one. |
+| 7 | Keys and arrows form one set of directions, the joystick is added and limited to full strength. | Matches the original for keys plus buttons and never exceeds the chosen speed. |
