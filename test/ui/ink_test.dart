@@ -1,3 +1,5 @@
+import 'dart:ui' show PictureRecorder;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,6 +107,37 @@ void main() {
     expect(edge(), isEmpty);
     await show(tester, const AppText('A', TextRole.overlay));
     expect(edge(), isNotEmpty);
+  });
+
+  test('SAFE-7 the star behind Talk never reaches the stop button', () async {
+    const size = 100.0, border = 40.0;
+    for (final room in [8.0, 12.0, 20.0]) {
+      final recorder = PictureRecorder();
+      AppLook.comic
+          .talk(
+            color: const Color(0xFFFFFFFF),
+            isTalking: true,
+            level: 1,
+            room: room,
+          )
+          .createBoxPainter()
+          .paint(
+            Canvas(recorder),
+            const Offset(border, border),
+            const ImageConfiguration(size: Size.square(size)),
+          );
+      final width = (size + 2 * border).round();
+      final image = await recorder.endRecording().toImage(width, width);
+      final pixels = (await image.toByteData())!;
+      int highest = width;
+      for (var y = width - 1; y >= 0; y--) {
+        for (var x = 0; x < width; x++) {
+          if (pixels.getUint8((y * width + x) * 4 + 3) > 0) highest = y;
+        }
+      }
+      expect(highest, greaterThan(border - room), reason: 'room $room');
+      expect(highest, lessThan(border), reason: 'visible with room $room');
+    }
   });
 
   group('a pressed button', () {

@@ -5,8 +5,11 @@ import 'package:yapwheel/core/control/link_state.dart';
 import 'package:yapwheel/data/app_settings.dart';
 import 'package:yapwheel/features/cockpit/arrow_pad.dart';
 import 'package:yapwheel/features/cockpit/cockpit_screen.dart';
+import 'package:yapwheel/features/cockpit/drive_pad.dart';
 import 'package:yapwheel/features/cockpit/joystick_pad.dart';
+import 'package:yapwheel/features/cockpit/speed_widgets.dart';
 import 'package:yapwheel/features/cockpit/stop_button.dart';
+import 'package:yapwheel/features/cockpit/talk_button.dart';
 import 'package:yapwheel/features/cockpit/tilt_pad.dart';
 
 import '../support/app_rig.dart';
@@ -42,9 +45,12 @@ void main() {
     return rig;
   }
 
-  for (final mode in ControlMode.values) {
-    group(mode.name, () {
-      final settings = AppSettings(chosenMode: mode);
+  for (final (mode, look) in [
+    for (final look in LookChoice.values)
+      for (final mode in ControlMode.values) (mode, look),
+  ]) {
+    group(look == LookChoice.clear ? mode.name : '${mode.name}, comic', () {
+      final settings = AppSettings(chosenMode: mode, look: look);
 
       testWidgets('drives, SAFE-5 release and cancel stop at once', (
         tester,
@@ -104,8 +110,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 2100));
         await tester.pump();
         expect(rig.axes, (0, 0));
-        expect(find.text('Roboter meldet sich nicht'), findsOneWidget);
-        expect(find.text('Kein Signal'), findsOneWidget);
+        expect(findText('Roboter meldet sich nicht'), findsOneWidget);
+        expect(findText('Kein Signal'), findsOneWidget);
         expect(rig.device.log, contains('warning'));
         final before = rig.robot.commands.length;
         await tester.tapAt(tester.getCenter(find.byType(StopButton)));
@@ -113,7 +119,7 @@ void main() {
         rig.robot.statusPaused = false;
         await tester.pump(const Duration(milliseconds: 300));
         await tester.pump();
-        expect(find.text('Roboter meldet sich nicht'), findsNothing);
+        expect(findText('Roboter meldet sich nicht'), findsNothing);
         await finger.moveBy(const Offset(0, -5));
         await tester.pump(const Duration(milliseconds: 200));
         expect(rig.axes, (0, 0));
@@ -391,6 +397,35 @@ void main() {
     await rig.close();
   });
 
+  testWidgets('N-15 everything to touch is at the same place in both looks', (
+    tester,
+  ) async {
+    for (final mode in ControlMode.values) {
+      for (final size in [landscape, portrait, const Size(568, 320)]) {
+        final rig = await cockpit(
+          tester,
+          settings: AppSettings(chosenMode: mode),
+          size: size,
+        );
+        List<Rect> places() => [
+          for (final type in [StopButton, TalkButton, DrivePad, SpeedControl])
+            tester.getRect(find.byType(type)),
+        ];
+        final before = places();
+        await rig.settings.update(
+          rig.settings.value.copyWith(look: LookChoice.comic),
+        );
+        await tester.pump();
+        final after = places();
+        expect(after.take(3), before.take(3), reason: '$mode $size');
+        // In portrait the frame around the speed takes some of its width.
+        expect(after.last.center.dy, before.last.center.dy);
+        expect(after.last.height, before.last.height);
+        await rig.close();
+      }
+    }
+  });
+
   for (final size in [
     landscape,
     portrait,
@@ -403,8 +438,14 @@ void main() {
       testWidgets('fits ${size.width}x${size.height} at 200 % in $locale', (
         tester,
       ) async {
-        for (final mode in ControlMode.values) {
-          final rig = AppRig(tester, settings: AppSettings(chosenMode: mode));
+        for (final (mode, look) in [
+          for (final look in LookChoice.values)
+            for (final mode in ControlMode.values) (mode, look),
+        ]) {
+          final rig = AppRig(
+            tester,
+            settings: AppSettings(chosenMode: mode, look: look),
+          );
           await rig.connect();
           final screen = CockpitScreen(
             session: rig.session,

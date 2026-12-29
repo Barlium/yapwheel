@@ -49,6 +49,12 @@ const appRigScreen = ValueKey('screen');
 String goldenFile(String name, LookChoice look) =>
     'goldens/${look == LookChoice.clear ? '' : '${look.name}_'}$name.png';
 
+/// Finds a text in every look, also when it is shown in capitals.
+Finder findText(String text) => find.byWidgetPredicate(
+  (widget) => widget is Text && (widget.semanticsLabel ?? widget.data) == text,
+  description: 'text "$text"',
+);
+
 /// The four sounds of the design.
 Future<void> fillSounds(AppRig rig) async {
   for (final (name, seconds) in [

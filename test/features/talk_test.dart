@@ -46,13 +46,15 @@ void main() {
     return finger;
   }
 
-  for (final mode in ControlMode.values) {
-    testWidgets('${mode.name}: driving and talking with two fingers', (
-      tester,
-    ) async {
+  for (final (mode, look) in [
+    for (final look in LookChoice.values)
+      for (final mode in ControlMode.values) (mode, look),
+  ]) {
+    final name = look == LookChoice.clear ? mode.name : '${mode.name}, comic';
+    testWidgets('$name: driving and talking with two fingers', (tester) async {
       final rig = await cockpit(
         tester,
-        settings: AppSettings(chosenMode: mode),
+        settings: AppSettings(chosenMode: mode, look: look),
       );
       final drive = await rig.press(mode);
       final talk = await hold(tester);
@@ -69,10 +71,10 @@ void main() {
       await rig.close();
     });
 
-    testWidgets('${mode.name}: SAFE-7 Stop also ends talking', (tester) async {
+    testWidgets('$name: SAFE-7 Stop also ends talking', (tester) async {
       final rig = await cockpit(
         tester,
-        settings: AppSettings(chosenMode: mode),
+        settings: AppSettings(chosenMode: mode, look: look),
       );
       final drive = await rig.press(mode);
       final talk = await hold(tester);

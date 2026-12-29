@@ -19,28 +19,36 @@ void main() {
     EdgeInsets padding = EdgeInsets.zero,
     AppSettings settings = const AppSettings(),
     Future<void> Function(AppRig rig)? arrange,
-  }) => testWidgets(name, (tester) async {
-    final rig = AppRig(tester, settings: settings, frames: practiceFrames());
-    rig.setScreen(size);
-    await rig.connect();
-    await rig.showPicture();
-    await rig.show(
-      CockpitScreen(
-        session: rig.session,
-        onOpenDriveSettings: () async {},
-        onOpenSounds: () async {},
-      ),
-      size: size,
-      padding: padding,
-    );
-    await arrange?.call(rig);
-    await tester.pump();
-    await expectLater(
-      find.byType(CockpitScreen),
-      matchesGoldenFile('goldens/$name.png'),
-    );
-    await rig.close();
-  });
+  }) {
+    for (final look in LookChoice.values) {
+      testWidgets('$name ${look.name}', (tester) async {
+        final rig = AppRig(
+          tester,
+          settings: settings.copyWith(look: look),
+          frames: practiceFrames(),
+        );
+        rig.setScreen(size);
+        await rig.connect();
+        await rig.showPicture();
+        await rig.show(
+          CockpitScreen(
+            session: rig.session,
+            onOpenDriveSettings: () async {},
+            onOpenSounds: () async {},
+          ),
+          size: size,
+          padding: padding,
+        );
+        await arrange?.call(rig);
+        await tester.pump();
+        await expectLater(
+          find.byType(CockpitScreen),
+          matchesGoldenFile(goldenFile(name, look)),
+        );
+        await rig.close();
+      });
+    }
+  }
 
   const landscape = Size(844, 390), portrait = Size(390, 844);
   for (final mode in ControlMode.values) {
