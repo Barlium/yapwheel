@@ -12,3 +12,4 @@ All notable changes. Versions follow [SemVer](https://semver.org).
 - Robot simulator with real sockets and `tool/fake_robot.dart`.
 - Control in its own isolate with all safety rules, input for joystick, arrows,
   tilt and keyboard.
+- Live camera picture that reconnects by itself.
