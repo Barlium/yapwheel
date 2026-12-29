@@ -60,3 +60,23 @@ Results on 29 December 2026 with an Android 14 emulator (arm64, no window):
 
 A real phone was not measured. From moving the joystick to the packet at the
 simulator it takes less than 50 ms, checked by `control_isolate_test.dart`.
+
+## Do the tests notice mistakes?
+
+On 29 December 2026 each of these mistakes was put into a copy of the project,
+one at a time, and all 436 tests ran:
+
+| Mistake | Failed tests | For example |
+|---|---|---|
+| Throttle and steering swapped | 67 | packet for throttle 31, steering 0 |
+| Negative axis as two's complement | 9 | packet for throttle -31, steering 0 |
+| One wrong index in the checksum | 1 | checksum with every field filled |
+| Status limit 3 s instead of 2 s | 18 | protocol numbers and time limits stay as specified |
+| Drives on by itself after a lock | 3 | SAFE-4 after a lock only a new gesture drives |
+| `inactive` does not stop | 12 | SAFE-6 joystick: inactive stops |
+| No neutral packet when disconnecting | 6 | disconnecting while connecting closes the late socket |
+| Picture correction off by one byte | 24 | F-11 delivers restored pictures from the robot |
+| Resampling without low-pass | 2 | 44100 Hz: 8 kHz is at least 30 dB quieter |
+| Stop does not end talking | 8 | joystick: SAFE-7 Stop also ends talking |
+
+None went unnoticed.

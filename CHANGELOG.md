@@ -21,3 +21,4 @@ All notable changes. Versions follow [SemVer](https://semver.org).
 - Settings, privacy and licences, diagnostics with a report, practice mode without a robot.
 - Own app icon and launch screen, transparent system bars on Android.
 - The voice is sent in a steady rhythm, even when the phone records in bursts.
+- Scripts for the signing key and the release, guides for installing and releasing.

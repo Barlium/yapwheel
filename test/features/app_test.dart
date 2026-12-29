@@ -311,6 +311,21 @@ void main() {
     await rig.close();
   });
 
+  testWidgets('F-19 the cockpit fills the screen and keeps it awake', (
+    tester,
+  ) async {
+    final rig = await start(tester);
+    expect((rig.device.isImmersive, rig.device.awake), (false, false));
+    await tester.tap(find.text('Verbinden'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(CockpitScreen), findsOneWidget);
+    expect((rig.device.isImmersive, rig.device.awake), (true, true));
+    await tester.tap(find.bySemanticsLabel('Verbindung trennen'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect((rig.device.isImmersive, rig.device.awake), (false, false));
+    await rig.close();
+  });
+
   testWidgets('the system bars are transparent with dark icons', (
     tester,
   ) async {

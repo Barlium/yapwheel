@@ -174,7 +174,7 @@ void main() {
       return rig;
     }
 
-    testWidgets('F-08 picks the control mode', (tester) async {
+    testWidgets('picks the control mode', (tester) async {
       final rig = await open(tester);
       for (final (name, mode) in [
         ('Pfeile', ControlMode.arrows),

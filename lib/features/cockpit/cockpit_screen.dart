@@ -7,7 +7,9 @@ import '../../session/robot_session.dart';
 import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'cockpit_keys.dart';
-import 'cockpit_layout.dart';
+import 'cockpit_landscape.dart';
+import 'cockpit_parts.dart';
+import 'cockpit_portrait.dart';
 import 'talk_button.dart';
 
 /// Driving with the live picture.
