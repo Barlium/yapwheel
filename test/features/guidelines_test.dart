@@ -53,8 +53,10 @@ void main() {
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
   }
+
+  Future<void> checkContrast(WidgetTester tester) =>
+      expectLater(tester, meetsGuideline(textContrastGuideline));
 
   for (final MapEntry(key: name, value: build) in screens.entries) {
     testWidgets('$name follows the guidelines', (tester) async {
@@ -64,6 +66,15 @@ void main() {
       for (final size in const [Size(390, 844), Size(844, 390)]) {
         await rig.show(build(rig), size: size);
         await check(tester);
+        if (name == 'cockpit') await checkContrast(tester);
+      }
+      // High enough for the whole page: the guideline measures a bit around
+      // every text and would take the edge of a list for its colour.
+      if (name != 'cockpit') {
+        for (final width in const [390.0, 844.0]) {
+          await rig.show(build(rig), size: Size(width, 2400));
+          await checkContrast(tester);
+        }
       }
       await rig.close();
     });
@@ -78,6 +89,7 @@ void main() {
       for (final size in const [Size(390, 844), Size(568, 320)]) {
         await rig.show(cockpit(rig), size: size);
         await check(tester);
+        await checkContrast(tester);
       }
       await rig.close();
     });

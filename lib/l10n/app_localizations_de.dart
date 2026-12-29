@@ -626,7 +626,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get licensePackages => 'Weitere Pakete';
 
   @override
-  String get licenseFonts => 'Schriften Barlow und Barlow Condensed';
+  String get licenseFonts => 'Schriften Gabarito und Figtree';
 
   @override
   String get licensePython => 'Python-Programm';

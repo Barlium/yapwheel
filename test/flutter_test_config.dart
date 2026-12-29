@@ -10,13 +10,16 @@ import 'package:flutter/services.dart';
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   Future<ByteData> font(String name) async =>
       ByteData.sublistView(File('assets/fonts/$name.ttf').readAsBytesSync());
-  final barlow = FontLoader('Barlow');
-  for (final weight in ['Medium', 'SemiBold', 'Bold']) {
-    barlow.addFont(font('Barlow-$weight'));
+  const families = {
+    'Gabarito': ['Bold', 'ExtraBold'],
+    'Figtree': ['Medium', 'SemiBold'],
+  };
+  for (final MapEntry(key: family, value: weights) in families.entries) {
+    final loader = FontLoader(family);
+    for (final weight in weights) {
+      loader.addFont(font('$family-$weight'));
+    }
+    await loader.load();
   }
-  await barlow.load();
-  await (FontLoader(
-    'BarlowCondensed',
-  )..addFont(font('BarlowCondensed-Bold'))).load();
   await testMain();
 }

@@ -69,10 +69,10 @@ const _colors = AppPalette(
 class ClearLook extends AppLook {
   const ClearLook();
 
-  static const _display = 'BarlowCondensed';
-  static const _label = 'Barlow';
-  static const _text = 'Barlow';
-  static const _displayWeight = FontWeight.w700;
+  static const _display = 'Gabarito';
+  static const _label = 'Gabarito';
+  static const _text = 'Figtree';
+  static const _displayWeight = FontWeight.w800;
 
   static const _tabular = [FontFeature.tabularFigures()];
   static const _body = TextStyle(
@@ -121,13 +121,13 @@ class ClearLook extends AppLook {
   };
 
   static TextStyle _style(TextRole role) => switch (role) {
-    TextRole.hero => _big(44),
-    TextRole.title => _big(30),
-    TextRole.noticeTitle => _big(27, height: 1.1),
-    TextRole.stepNumber => _big(34, height: .9),
-    TextRole.switchName => _big(26),
-    TextRole.stop => _big(27, color: _colors.onStop),
-    TextRole.speed => _big(26, color: _paper).copyWith(fontFeatures: _tabular),
+    TextRole.hero => _big(38),
+    TextRole.title => _big(26),
+    TextRole.noticeTitle => _big(25, height: 1.1),
+    TextRole.stepNumber => _big(30),
+    TextRole.switchName => _big(23),
+    TextRole.stop => _big(25, color: _colors.onStop),
+    TextRole.speed => _big(23, color: _paper).copyWith(fontFeatures: _tabular),
     TextRole.brand || TextRole.label => _bold(17),
     TextRole.rowTitle || TextRole.soundName => _bold(18, height: 1.25),
     TextRole.button => _bold(18, height: 1.2),

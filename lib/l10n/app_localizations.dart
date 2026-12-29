@@ -1184,7 +1184,7 @@ abstract class AppLocalizations {
   /// No description provided for @licenseFonts.
   ///
   /// In en, this message translates to:
-  /// **'Fonts Barlow and Barlow Condensed'**
+  /// **'Fonts Gabarito and Figtree'**
   String get licenseFonts;
 
   /// No description provided for @licensePython.

@@ -278,7 +278,7 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 200)),
       );
       await tester.pump();
-      expect(find.textContaining('Barlow'), findsOneWidget);
+      expect(find.textContaining('Gabarito'), findsOneWidget);
       await tap(tester, find.text('Python-Programm'));
       expect(opened, isNotNull);
       await rig.close();

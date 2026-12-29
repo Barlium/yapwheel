@@ -181,7 +181,7 @@
   "licenses": "Lizenzen",
   "licenseIntro": "Teile der Logik stammen aus einem MIT-lizenzierten Python-Programm von zuiko9",
   "licensePackages": "Weitere Pakete",
-  "licenseFonts": "Schriften Barlow und Barlow Condensed",
+  "licenseFonts": "Schriften Gabarito und Figtree",
   "licensePython": "Python-Programm",
   "diagTcp": "TCP {port}",
   "diagHttp": "HTTP {port}",

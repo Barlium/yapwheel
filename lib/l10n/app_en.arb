@@ -310,7 +310,7 @@
   "licenses": "Licences",
   "licenseIntro": "Parts of the logic come from an MIT-licensed Python program by zuiko9",
   "licensePackages": "Other packages",
-  "licenseFonts": "Fonts Barlow and Barlow Condensed",
+  "licenseFonts": "Fonts Gabarito and Figtree",
   "licensePython": "Python program",
   "diagTcp": "TCP {port}",
   "@diagTcp": {

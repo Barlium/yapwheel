@@ -71,7 +71,7 @@ class _LegalScreenState extends State<LegalScreen> {
               label: texts.licenseFonts,
               onTap: () => _openAsset(
                 texts.licenseFonts,
-                'assets/licenses/barlow_ofl.txt',
+                'assets/licenses/fonts_ofl.txt',
               ),
             ),
           ],
