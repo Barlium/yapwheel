@@ -13,3 +13,5 @@ All notable changes. Versions follow [SemVer](https://semver.org).
 - Control in its own isolate with all safety rules, input for joystick, arrows,
   tilt and keyboard.
 - Live camera picture that reconnects by itself.
+- Cockpit in landscape and portrait with joystick, arrows, tilt and keyboard.
+- Settings that survive wrong stored values.

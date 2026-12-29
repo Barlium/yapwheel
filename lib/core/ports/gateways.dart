@@ -59,3 +59,8 @@ abstract interface class WakeLock {
 
   Future<void> disable();
 }
+
+abstract interface class ScreenMode {
+  /// Hides or shows the system bars.
+  Future<void> immersive({required bool enabled});
+}

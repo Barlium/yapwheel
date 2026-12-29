@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:yapwheel/core/ports/gateways.dart';
 import 'package:yapwheel/core/ports/network_binder.dart';
+import 'package:yapwheel/core/ports/stores.dart';
 import 'package:yapwheel/core/ports/tilt_source.dart';
 
 class FakeNetworkBinder implements NetworkBinder {
@@ -50,4 +52,51 @@ class FakeTiltSource implements TiltSource {
 
   @override
   Future<int> quarterTurns() async => turns;
+}
+
+/// Writes down what the phone would have done.
+class FakeDevice implements Haptics, WakeLock, ScreenMode {
+  final log = <String>[];
+  bool awake = false;
+  bool isImmersive = false;
+
+  @override
+  void light() => log.add('light');
+
+  @override
+  void medium() => log.add('medium');
+
+  @override
+  void warning() => log.add('warning');
+
+  @override
+  Future<void> enable() async => awake = true;
+
+  @override
+  Future<void> disable() async => awake = false;
+
+  @override
+  Future<void> immersive({required bool enabled}) async =>
+      isImmersive = enabled;
+}
+
+class FakeSettingsStore implements SettingsStore {
+  FakeSettingsStore([Map<String, Object?>? values]) : values = {...?values};
+
+  final Map<String, Object?> values;
+  final writes = <String>[];
+  bool fails = false;
+
+  @override
+  Future<Map<String, Object?>> load() async {
+    if (fails) throw const StorageException(detail: 'fake');
+    return values;
+  }
+
+  @override
+  Future<void> write(String key, Object value) async {
+    if (fails) throw const StorageException(full: true, detail: 'fake');
+    writes.add(key);
+    values[key] = value;
+  }
 }

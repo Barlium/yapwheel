@@ -1,0 +1,457 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yapwheel/core/control/link_state.dart';
+import 'package:yapwheel/core/ports/tilt_source.dart';
+import 'package:yapwheel/data/app_settings.dart';
+import 'package:yapwheel/features/cockpit/arrow_pad.dart';
+import 'package:yapwheel/features/cockpit/cockpit_screen.dart';
+import 'package:yapwheel/features/cockpit/joystick_pad.dart';
+import 'package:yapwheel/features/cockpit/stop_button.dart';
+import 'package:yapwheel/features/cockpit/tilt_pad.dart';
+
+import '../support/app_rig.dart';
+
+const landscape = Size(844, 390);
+const portrait = Size(390, 844);
+
+void main() {
+  Future<AppRig> cockpit(
+    WidgetTester tester, {
+    AppSettings settings = const AppSettings(),
+    Size size = landscape,
+    bool screenReader = false,
+    VoidCallback? onOpenDriveSettings,
+  }) async {
+    final rig = AppRig(tester, settings: settings);
+    await rig.connect();
+    await rig.show(
+      CockpitScreen(
+        session: rig.session,
+        onOpenDriveSettings: onOpenDriveSettings ?? () {},
+      ),
+      size: size,
+      screenReader: screenReader,
+    );
+    return rig;
+  }
+
+  /// Full speed ahead with a real finger.
+  Future<TestGesture> press(
+    WidgetTester tester,
+    AppRig rig,
+    ControlMode mode,
+  ) async {
+    final TestGesture finger;
+    switch (mode) {
+      case ControlMode.joystick:
+        final center = tester.getCenter(find.byType(JoystickPad));
+        finger = await tester.startGesture(center);
+        await finger.moveBy(const Offset(0, -70));
+      case ControlMode.arrows:
+        finger = await tester.startGesture(
+          tester.getCenter(find.bySemanticsLabel('Vorwärts')),
+        );
+      case ControlMode.tilt:
+        finger = await tester.startGesture(
+          tester.getCenter(find.byType(TiltPad)),
+        );
+        await tester.pump();
+        await leanForward(tester, rig);
+    }
+    await tester.pump(const Duration(milliseconds: 60));
+    return finger;
+  }
+
+  for (final mode in ControlMode.values) {
+    group(mode.name, () {
+      final settings = AppSettings(chosenMode: mode);
+
+      testWidgets('drives, SAFE-5 release and cancel stop at once', (
+        tester,
+      ) async {
+        final rig = await cockpit(tester, settings: settings);
+        final finger = await press(tester, rig, mode);
+        expect(rig.axes, (6, 0));
+        await finger.up();
+        expect(rig.axes, (0, 0));
+        final again = await press(tester, rig, mode);
+        expect(rig.axes, (6, 0));
+        await again.cancel();
+        expect(rig.axes, (0, 0));
+        expect(rig.device.log, ['light', 'light']);
+        await rig.close();
+      });
+
+      testWidgets('SAFE-5 rotating stops until pressed again', (tester) async {
+        final rig = await cockpit(tester, settings: settings);
+        final finger = await press(tester, rig, mode);
+        expect(rig.axes, (6, 0));
+        rig.setScreen(portrait);
+        await tester.pump();
+        expect(rig.axes, (0, 0));
+        await finger.moveBy(const Offset(0, -5));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(rig.axes, (0, 0));
+        await finger.up();
+        final again = await press(tester, rig, mode);
+        expect(rig.axes, (6, 0));
+        await again.up();
+        await rig.close();
+      });
+
+      testWidgets('SAFE-7 a second finger on Stop wins', (tester) async {
+        final rig = await cockpit(tester, settings: settings);
+        final finger = await press(tester, rig, mode);
+        final stop = await tester.startGesture(
+          tester.getCenter(find.byType(StopButton)),
+        );
+        expect(rig.axes, (0, 0));
+        await finger.moveBy(const Offset(0, -5));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(rig.axes, (0, 0));
+        expect(rig.device.log, contains('medium'));
+        await stop.up();
+        await finger.up();
+        await rig.close();
+      });
+
+      testWidgets('SAFE-2, SAFE-4 silence locks, Stop stays usable', (
+        tester,
+      ) async {
+        final rig = await cockpit(tester, settings: settings);
+        final finger = await press(tester, rig, mode);
+        rig.robot.statusPaused = true;
+        await tester.pump(const Duration(milliseconds: 2100));
+        await tester.pump();
+        expect(rig.axes, (0, 0));
+        expect(find.text('Roboter meldet sich nicht'), findsOneWidget);
+        expect(find.text('Kein Signal'), findsOneWidget);
+        expect(rig.device.log, contains('warning'));
+        final before = rig.robot.commands.length;
+        await tester.tapAt(tester.getCenter(find.byType(StopButton)));
+        expect(rig.robot.commands.length, greaterThan(before));
+        rig.robot.statusPaused = false;
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump();
+        expect(find.text('Roboter meldet sich nicht'), findsNothing);
+        await finger.moveBy(const Offset(0, -5));
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(rig.axes, (0, 0));
+        await finger.up();
+        await rig.close();
+      });
+
+      testWidgets('SAFE-5 leaving the cockpit stops', (tester) async {
+        final rig = await cockpit(tester, settings: settings);
+        final finger = await press(tester, rig, mode);
+        expect(rig.device.awake && rig.device.isImmersive, isTrue);
+        await rig.show(const SizedBox());
+        expect(rig.axes, (0, 0));
+        expect(rig.device.awake || rig.device.isImmersive, isFalse);
+        await finger.up();
+        await rig.close();
+      });
+    });
+  }
+
+  testWidgets('SAFE-5 opening the drive settings stops first', (tester) async {
+    var opened = 0;
+    final rig = await cockpit(tester, onOpenDriveSettings: () => opened++);
+    final finger = await press(tester, rig, ControlMode.joystick);
+    await tester.tap(find.bySemanticsLabel('Fahreinstellungen'));
+    expect((opened, rig.axes), (1, (0, 0)));
+    await finger.up();
+    await rig.close();
+  });
+
+  testWidgets('SAFE-5 changing the mode stops and shows it', (tester) async {
+    final rig = await cockpit(tester);
+    final finger = await press(tester, rig, ControlMode.joystick);
+    await tester.tap(find.bySemanticsLabel('Pfeile'));
+    expect(rig.axes, (0, 0));
+    await tester.pump();
+    expect(find.byType(ArrowPad), findsOneWidget);
+    expect(rig.store.values['controlMode'], 'arrows');
+    await finger.up();
+    await tester.tap(find.bySemanticsLabel('Neigung'));
+    await tester.pump();
+    expect(find.byType(TiltPad), findsOneWidget);
+    await rig.close();
+  });
+
+  testWidgets('N-01 a second finger on the joystick is ignored', (
+    tester,
+  ) async {
+    final rig = await cockpit(tester);
+    final finger = await press(tester, rig, ControlMode.joystick);
+    final center = tester.getCenter(find.byType(JoystickPad));
+    final second = await tester.startGesture(center + const Offset(40, 40));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(rig.axes, (6, 0));
+    await second.up();
+    expect(rig.axes, (6, 0));
+    await finger.up();
+    await rig.close();
+  });
+
+  testWidgets('F-05 two arrows at once drive diagonally', (tester) async {
+    final rig = await cockpit(
+      tester,
+      settings: const AppSettings(chosenMode: ControlMode.arrows),
+    );
+    final first = await tester.startGesture(
+      tester.getCenter(find.bySemanticsLabel('Rückwärts')),
+    );
+    final second = await tester.startGesture(
+      tester.getCenter(find.bySemanticsLabel('Rechts')),
+    );
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(rig.axes, (-6, 6));
+    await first.up();
+    await second.up();
+    await rig.close();
+  });
+
+  testWidgets('N-02 a phone without sensor says so', (tester) async {
+    final rig = await cockpit(
+      tester,
+      settings: const AppSettings(chosenMode: ControlMode.tilt),
+    );
+    rig.tilt.missing = true;
+    final finger = await tester.startGesture(
+      tester.getCenter(find.byType(TiltPad)),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('keinen Lagesensor'), findsOneWidget);
+    expect(rig.session.input.isTilting, isFalse);
+    await finger.up();
+    await tester.pump(const Duration(seconds: 6));
+    await rig.close();
+  });
+
+  testWidgets('N-02 the sensor only runs while held', (tester) async {
+    final rig = await cockpit(
+      tester,
+      settings: const AppSettings(chosenMode: ControlMode.tilt),
+    );
+    expect(rig.tilt.isListening, isFalse);
+    final finger = await press(tester, rig, ControlMode.tilt);
+    expect(rig.tilt.isListening, isTrue);
+    await finger.up();
+    expect(rig.tilt.isListening, isFalse);
+    await rig.close();
+  });
+
+  group('keyboard', () {
+    testWidgets('F-06 WASD and arrow keys drive, F-08 repeats are ignored', (
+      tester,
+    ) async {
+      final rig = await cockpit(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(rig.axes, (6, 6));
+      final gesture = rig.session.input.command.gesture;
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyW);
+      expect(rig.session.input.command.gesture, gesture);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowUp);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(rig.axes, (6, 0), reason: 'arrow up is still down');
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowUp);
+      expect(rig.axes, (0, 0));
+      await rig.close();
+    });
+
+    testWidgets('F-07 space stops although a key is held', (tester) async {
+      final rig = await cockpit(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyS);
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(rig.axes, (-6, 0));
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      expect(rig.axes, (0, 0));
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyS);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(rig.axes, (0, 0));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyS);
+      await rig.close();
+    });
+
+    testWidgets('F-06 keys do nothing while typing', (tester) async {
+      final rig = await cockpit(tester);
+      final focus = FocusNode();
+      await rig.show(
+        Stack(
+          children: [
+            CockpitScreen(session: rig.session, onOpenDriveSettings: () {}),
+            EditableText(
+              controller: TextEditingController(),
+              focusNode: focus,
+              style: const TextStyle(),
+              cursorColor: const Color(0xFF000000),
+              backgroundCursorColor: const Color(0xFF000000),
+            ),
+          ],
+        ),
+      );
+      focus.requestFocus();
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(rig.axes, (0, 0));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+      await rig.close();
+    });
+  });
+
+  testWidgets('F-09, N-07 the slider ends at the limit', (tester) async {
+    final rig = await cockpit(
+      tester,
+      settings: const AppSettings(strengthLimit: 10),
+    );
+    final slider = find.bySemanticsLabel('Tempo');
+    await tester.tapAt(
+      tester.getCenter(slider) +
+          Offset(tester.getSize(slider).width / 2 - 2, 0),
+    );
+    await tester.pump();
+    expect(rig.settings.value.strength, 10);
+    expect(rig.store.values['strength'], 10);
+    final finger = await press(tester, rig, ControlMode.joystick);
+    expect(rig.axes, (10, 0));
+    await finger.up();
+    await rig.close();
+  });
+
+  testWidgets('F-16, F-17 shows battery and Wi-Fi, unknown as a dash', (
+    tester,
+  ) async {
+    final rig = await cockpit(tester);
+    expect(find.text('~60 %'), findsOneWidget);
+    expect(find.text('5/6'), findsOneWidget);
+    rig.robot
+      ..battery = 255
+      ..wifi = 9;
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('–'), findsNWidgets(2));
+    expect(find.bySemanticsLabel('Akku unbekannt'), findsOneWidget);
+    await rig.close();
+  });
+
+  testWidgets('N-08 left-handed swaps joystick and stop', (tester) async {
+    for (final size in [landscape, portrait]) {
+      final rig = await cockpit(
+        tester,
+        size: size,
+        settings: const AppSettings(leftHanded: true),
+      );
+      expect(
+        tester.getCenter(find.byType(JoystickPad)).dx,
+        greaterThan(tester.getCenter(find.byType(StopButton)).dx),
+      );
+      await rig.close();
+    }
+  });
+
+  testWidgets('N-08 without vibration the phone stays still', (tester) async {
+    final rig = await cockpit(
+      tester,
+      settings: const AppSettings(haptics: false),
+    );
+    final finger = await press(tester, rig, ControlMode.joystick);
+    await tester.tapAt(tester.getCenter(find.byType(StopButton)));
+    rig.robot.statusPaused = true;
+    await tester.pump(const Duration(seconds: 3));
+    expect(rig.device.log, isEmpty);
+    await finger.up();
+    await rig.close();
+  });
+
+  testWidgets('a screen reader starts with arrows, a choice wins', (
+    tester,
+  ) async {
+    final rig = await cockpit(tester, screenReader: true);
+    expect(find.byType(ArrowPad), findsOneWidget);
+    await rig.settings.update(
+      const AppSettings(chosenMode: ControlMode.joystick),
+    );
+    await tester.pump();
+    expect(find.byType(JoystickPad), findsOneWidget);
+    await rig.close();
+  });
+
+  testWidgets('F-12 no picture: says so, driving works', (tester) async {
+    final rig = await cockpit(tester);
+    await tester.pump(const Duration(milliseconds: 2300));
+    expect(find.textContaining('Warte auf das Kamerabild'), findsOneWidget);
+    final finger = await press(tester, rig, ControlMode.joystick);
+    expect(rig.axes, (6, 0));
+    await finger.up();
+    await rig.close();
+  });
+
+  testWidgets('a break keeps the cockpit and explains it', (tester) async {
+    final rig = await cockpit(tester);
+    rig.network.transport.drop();
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Verbindung wird neu aufgebaut'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Verbindung trennen').last);
+    await tester.pump();
+    expect(rig.phase, LinkPhase.disconnected);
+    await rig.close();
+  });
+
+  for (final size in [
+    landscape,
+    portrait,
+    const Size(568, 320),
+    const Size(320, 568),
+    const Size(1180, 820),
+    const Size(820, 1180),
+  ]) {
+    for (final locale in ['de', 'en']) {
+      testWidgets('fits ${size.width}x${size.height} at 200 % in $locale', (
+        tester,
+      ) async {
+        for (final mode in ControlMode.values) {
+          final rig = AppRig(tester, settings: AppSettings(chosenMode: mode));
+          await rig.connect();
+          final screen = CockpitScreen(
+            session: rig.session,
+            onOpenDriveSettings: () {},
+          );
+          for (final scale in [1.0, 2.0]) {
+            for (final lost in [false, true]) {
+              rig.robot.statusPaused = lost;
+              await tester.pump(Duration(milliseconds: lost ? 2500 : 400));
+              await rig.show(
+                screen,
+                size: size,
+                textScale: scale,
+                locale: Locale(locale),
+              );
+              expect(tester.takeException(), isNull);
+              final stop = tester.getRect(find.byType(StopButton));
+              expect((Offset.zero & size).contains(stop.topLeft), isTrue);
+              expect((Offset.zero & size).contains(stop.bottomRight), isTrue);
+              expect(find.byType(StopButton).hitTestable(), findsOneWidget);
+              expect(stop.shortestSide, greaterThanOrEqualTo(48));
+            }
+          }
+          await rig.close();
+        }
+      });
+    }
+  }
+}
+
+Future<void> leanForward(WidgetTester tester, AppRig rig) async {
+  rig.tilt.tilt(const TiltReading(0, 9.8, 0));
+  for (var i = 0; i < 30; i++) {
+    rig.tilt.tilt(const TiltReading(0, 6, 7.7));
+  }
+}
