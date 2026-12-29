@@ -23,6 +23,7 @@ class AppSettings {
     this.autoConnect = true,
     this.fillScreen = true,
     this.language = LanguageChoice.system,
+    this.hasConnected = false,
   });
 
   factory AppSettings.fromStored(Map<String, Object?> stored) {
@@ -62,6 +63,7 @@ class AppSettings {
       autoConnect: flag('autoConnect', standard.autoConnect),
       fillScreen: flag('fillScreen', standard.fillScreen),
       language: choice('locale', LanguageChoice.values) ?? standard.language,
+      hasConnected: flag('hasConnected', standard.hasConnected),
     );
   }
 
@@ -80,6 +82,9 @@ class AppSettings {
   final bool autoConnect;
   final bool fillScreen;
   final LanguageChoice language;
+
+  /// Not a choice of the user: there was a working connection before.
+  final bool hasConnected;
 
   ControlMode controlMode({bool screenReader = false}) =>
       chosenMode ?? (screenReader ? ControlMode.arrows : ControlMode.joystick);
@@ -105,6 +110,7 @@ class AppSettings {
     'autoConnect': autoConnect,
     'fillScreen': fillScreen,
     'locale': language.name,
+    if (hasConnected) 'hasConnected': true,
   };
 
   /// Lowering the limit lowers the speed with it.
@@ -122,6 +128,7 @@ class AppSettings {
     bool? autoConnect,
     bool? fillScreen,
     LanguageChoice? language,
+    bool? hasConnected,
   }) {
     final limit = strengthLimit ?? this.strengthLimit;
     final speed = strength ?? this.strength;
@@ -139,6 +146,7 @@ class AppSettings {
       autoConnect: autoConnect ?? this.autoConnect,
       fillScreen: fillScreen ?? this.fillScreen,
       language: language ?? this.language,
+      hasConnected: hasConnected ?? this.hasConnected,
     );
   }
 }

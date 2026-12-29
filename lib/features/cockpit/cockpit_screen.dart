@@ -16,7 +16,9 @@ class CockpitScreen extends StatefulWidget {
   });
 
   final RobotSession session;
-  final VoidCallback onOpenDriveSettings;
+
+  /// Completes when the user is back.
+  final Future<void> Function() onOpenDriveSettings;
 
   @override
   State<CockpitScreen> createState() => _CockpitScreenState();
@@ -53,9 +55,13 @@ class _CockpitScreenState extends State<CockpitScreen>
     _screen = screen;
   }
 
-  void _leaveFor(VoidCallback open) {
-    widget.session.halt();
-    open();
+  /// The cockpit stays alive below the other page, but nobody drives there.
+  Future<void> _leaveFor(Future<void> Function() open) async {
+    widget.session
+      ..halt()
+      ..cockpitShown(visible: false);
+    await open();
+    if (mounted) widget.session.cockpitShown(visible: true);
   }
 
   void _pickMode(ControlMode mode) {
@@ -67,6 +73,15 @@ class _CockpitScreenState extends State<CockpitScreen>
   @override
   Widget build(BuildContext context) {
     final session = widget.session;
+    return PopScope(
+      // An accidental back gesture at the edge must not disconnect.
+      canPop: false,
+      onPopInvokedWithResult: (_, _) => session.halt(),
+      child: _controls(session),
+    );
+  }
+
+  Widget _controls(RobotSession session) {
     return Focus(
       autofocus: true,
       onKeyEvent: (_, event) => _keys.handle(event),

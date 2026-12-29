@@ -3,3 +3,5 @@ template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
 nullable-getter: false
 format: true
+# Also the language for devices that speak neither.
+preferred-supported-locales: [en]

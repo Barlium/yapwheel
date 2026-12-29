@@ -25,7 +25,7 @@ void main() {
     await rig.connect();
     await rig.showPicture();
     await rig.show(
-      CockpitScreen(session: rig.session, onOpenDriveSettings: () {}),
+      CockpitScreen(session: rig.session, onOpenDriveSettings: () async {}),
       size: size,
       padding: padding,
     );

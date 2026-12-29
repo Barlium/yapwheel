@@ -18,6 +18,7 @@ class SessionPorts {
     required this.wakeLock,
     required this.screenMode,
     this.connectRetryWindow = Duration.zero,
+    this.asksForLocalNetwork = false,
   });
 
   final MonotonicClock clock;
@@ -32,4 +33,8 @@ class SessionPorts {
 
   /// See `ControlSession.retryWindow`.
   final Duration connectRetryWindow;
+
+  /// iOS asks for the local network at the first attempt. That question must
+  /// not come out of nowhere, so the app waits until the user connects.
+  final bool asksForLocalNetwork;
 }

@@ -62,6 +62,16 @@ class RobotSession extends ChangeNotifier {
   Future<void> connectTo(RobotEndpoint endpoint, {bool silent = false}) =>
       control.connect(endpoint, silent: silent);
 
+  /// One quiet attempt when the app starts.
+  Future<void> autoConnect() async {
+    final values = settings.value;
+    final wouldAsk = _ports.asksForLocalNetwork && !values.hasConnected;
+    if (values.autoConnect && !wouldAsk) await connect(silent: true);
+  }
+
+  /// False where the system does not allow it.
+  Future<bool> openWifiSettings() => _ports.binder.openWifiSettings();
+
   Future<void> disconnect() async {
     stopAll(vibrate: false);
     await control.disconnect();
@@ -148,6 +158,11 @@ class RobotSession extends ChangeNotifier {
       if (settings.value.haptics) _ports.haptics.warning();
     }
     _lastPhase = phase;
+    if (phase == LinkPhase.ready &&
+        !isPractice &&
+        !settings.value.hasConnected) {
+      unawaited(settings.update(settings.value.copyWith(hasConnected: true)));
+    }
     _ticker?.cancel();
     _ticker = state.isActive
         ? _ports.scheduler.every(_tickInterval, telemetry.notify)

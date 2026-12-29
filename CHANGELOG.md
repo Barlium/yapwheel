@@ -15,3 +15,5 @@ All notable changes. Versions follow [SemVer](https://semver.org).
 - Live camera picture that reconnects by itself.
 - Cockpit in landscape and portrait with joystick, arrows, tilt and keyboard.
 - Settings that survive wrong stored values.
+- Guided connecting with real progress and help that fits the problem.
+- Android keeps the traffic on the robot's Wi-Fi although it has no internet.

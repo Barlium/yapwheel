@@ -14,3 +14,8 @@ Choices that are not obvious from the code, newest last.
 | 8 | An extra layer `lib/session/` between `core` and `features`. | Several screens share one connection, but features must not import each other. |
 | 9 | Stop works on touch down, not on release. | It is faster and also works when the finger slips. |
 | 10 | The camera stream is closed while the app is hidden and opens again in the foreground. | Saves battery. Control stays connected and neutral. |
+| 11 | A back gesture in the cockpit stops the robot but does not disconnect. | The joystick sits near the edge where Android starts this gesture. |
+| 12 | On iOS the app connects automatically only after a first manual connection. | The first attempt makes iOS ask for the local network. That question should not come out of nowhere. |
+| 13 | The help about the local network permission is only shown on iPhones, unless the system reports exactly this reason. | Android with target SDK 36 has no such permission. |
+| 14 | Own channel `yapwheel/device` for the microphone permission and the screen rotation. | No plugin in use can tell "denied" from "blocked", and tilt control needs the rotation. |
+| 15 | Phones in other languages get English. | More people understand it. |

@@ -3,14 +3,19 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yapwheel/app.dart';
+import 'package:yapwheel/composition.dart';
 import 'package:yapwheel/core/camera/camera_link.dart';
 import 'package:yapwheel/core/control/control_engine.dart';
 import 'package:yapwheel/core/control/control_link.dart';
 import 'package:yapwheel/core/control/link_state.dart';
+import 'package:yapwheel/core/ports/tilt_source.dart';
 import 'package:yapwheel/core/ports/time.dart';
 import 'package:yapwheel/core/sim/robot_model.dart';
 import 'package:yapwheel/data/app_settings.dart';
 import 'package:yapwheel/data/settings_repository.dart';
+import 'package:yapwheel/features/cockpit/joystick_pad.dart';
+import 'package:yapwheel/features/cockpit/tilt_pad.dart';
 import 'package:yapwheel/l10n/app_localizations.dart';
 import 'package:yapwheel/platform/io/system_time.dart';
 import 'package:yapwheel/session/robot_session.dart';
@@ -34,24 +39,31 @@ class WidgetClock implements MonotonicClock {
   Duration get elapsed => _binding.clock.now().difference(_start);
 }
 
+/// Finds the shown screen for golden images.
+const appRigScreen = ValueKey('screen');
+
 /// A whole session against a robot in memory, for widget tests.
 class AppRig {
   AppRig(
     this.tester, {
     AppSettings settings = const AppSettings(),
     List<Uint8List> frames = const [],
+    this.asksForLocalNetwork = false,
+    this.connectRetryWindow = Duration.zero,
   }) {
     clock = WidgetClock(tester);
     robot = RobotModel(clock, frames: frames);
     network = FakeNetwork(clock, scheduler, model: robot);
     this.settings = SettingsRepository(store)..value = settings;
-    session = RobotSession(ports, this.settings);
+    services = AppServices(settings: this.settings, ports: ports);
     addTearDown(() {
       expect(robot.errors, isEmpty);
     });
   }
 
   final WidgetTester tester;
+  final bool asksForLocalNetwork;
+  final Duration connectRetryWindow;
   final scheduler = const SystemScheduler();
   final binder = FakeNetworkBinder();
   final tilt = FakeTiltSource();
@@ -61,7 +73,9 @@ class AppRig {
   late final RobotModel robot;
   late final FakeNetwork network;
   late final SettingsRepository settings;
-  late final RobotSession session;
+  late final AppServices services;
+
+  RobotSession get session => services.session;
 
   late final ports = SessionPorts(
     clock: clock,
@@ -80,6 +94,8 @@ class AppRig {
     haptics: device,
     wakeLock: device,
     screenMode: device,
+    asksForLocalNetwork: asksForLocalNetwork,
+    connectRetryWindow: connectRetryWindow,
   );
 
   LinkPhase get phase => session.link.phase;
@@ -118,12 +134,23 @@ class AppRig {
               accessibleNavigation: screenReader,
               disableAnimations: true,
             ),
-            child: child,
+            child: KeyedSubtree(key: appRigScreen, child: child),
           ),
         ),
       ),
     );
     await tester.pump();
+  }
+
+  /// Starts the whole app, like on the phone.
+  Future<void> showApp({
+    Size size = const Size(390, 844),
+    bool settle = false,
+  }) async {
+    setScreen(size);
+    await tester.pumpWidget(YapwheelApp(services: services));
+    settle ? await tester.pumpAndSettle() : await tester.pump();
+    await tester.pump(const Duration(milliseconds: 10));
   }
 
   void setScreen(Size size) {
@@ -138,6 +165,33 @@ class AppRig {
     await session.connect();
     await tester.pump(const Duration(milliseconds: 50));
     expect(phase, LinkPhase.ready);
+  }
+
+  /// Full speed ahead with a real finger.
+  Future<TestGesture> press(ControlMode mode) async {
+    final TestGesture finger;
+    switch (mode) {
+      case ControlMode.joystick:
+        finger = await tester.startGesture(
+          tester.getCenter(find.byType(JoystickPad)),
+        );
+        await finger.moveBy(const Offset(0, -100));
+      case ControlMode.arrows:
+        finger = await tester.startGesture(
+          tester.getCenter(find.bySemanticsLabel('Vorwärts')),
+        );
+      case ControlMode.tilt:
+        finger = await tester.startGesture(
+          tester.getCenter(find.byType(TiltPad)),
+        );
+        await tester.pump();
+        tilt.tilt(const TiltReading(0, 9.8, 0));
+        for (var i = 0; i < 30; i++) {
+          tilt.tilt(const TiltReading(0, 6, 7.7));
+        }
+    }
+    await tester.pump(const Duration(milliseconds: 60));
+    return finger;
   }
 
   /// Decodes one camera picture for real, which fake time cannot do.

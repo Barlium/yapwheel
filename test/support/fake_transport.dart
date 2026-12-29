@@ -93,8 +93,11 @@ class FakeControlTransport implements ControlTransport {
     final failure = _network.connectFailure;
     if (_network.connectDelay > Duration.zero) {
       final opened = Completer<void>();
-      _network.scheduler.after(_network.connectDelay, opened.complete);
+      final delay = _network.connectDelay;
+      final isTooSlow = delay > timeout;
+      _network.scheduler.after(isTooSlow ? timeout : delay, opened.complete);
       await opened.future;
+      if (isTooSlow) throw const LinkException(LinkFailureKind.timeout, 'fake');
     }
     if (failure != null) throw LinkException(failure, 'fake');
     isOpen = true;

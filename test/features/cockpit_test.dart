@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yapwheel/core/control/link_state.dart';
-import 'package:yapwheel/core/ports/tilt_source.dart';
 import 'package:yapwheel/data/app_settings.dart';
 import 'package:yapwheel/features/cockpit/arrow_pad.dart';
 import 'package:yapwheel/features/cockpit/cockpit_screen.dart';
@@ -21,46 +20,19 @@ void main() {
     AppSettings settings = const AppSettings(),
     Size size = landscape,
     bool screenReader = false,
-    VoidCallback? onOpenDriveSettings,
+    Future<void> Function()? onOpenDriveSettings,
   }) async {
     final rig = AppRig(tester, settings: settings);
     await rig.connect();
     await rig.show(
       CockpitScreen(
         session: rig.session,
-        onOpenDriveSettings: onOpenDriveSettings ?? () {},
+        onOpenDriveSettings: onOpenDriveSettings ?? () async {},
       ),
       size: size,
       screenReader: screenReader,
     );
     return rig;
-  }
-
-  /// Full speed ahead with a real finger.
-  Future<TestGesture> press(
-    WidgetTester tester,
-    AppRig rig,
-    ControlMode mode,
-  ) async {
-    final TestGesture finger;
-    switch (mode) {
-      case ControlMode.joystick:
-        final center = tester.getCenter(find.byType(JoystickPad));
-        finger = await tester.startGesture(center);
-        await finger.moveBy(const Offset(0, -70));
-      case ControlMode.arrows:
-        finger = await tester.startGesture(
-          tester.getCenter(find.bySemanticsLabel('Vorwärts')),
-        );
-      case ControlMode.tilt:
-        finger = await tester.startGesture(
-          tester.getCenter(find.byType(TiltPad)),
-        );
-        await tester.pump();
-        await leanForward(tester, rig);
-    }
-    await tester.pump(const Duration(milliseconds: 60));
-    return finger;
   }
 
   for (final mode in ControlMode.values) {
@@ -71,11 +43,11 @@ void main() {
         tester,
       ) async {
         final rig = await cockpit(tester, settings: settings);
-        final finger = await press(tester, rig, mode);
+        final finger = await rig.press(mode);
         expect(rig.axes, (6, 0));
         await finger.up();
         expect(rig.axes, (0, 0));
-        final again = await press(tester, rig, mode);
+        final again = await rig.press(mode);
         expect(rig.axes, (6, 0));
         await again.cancel();
         expect(rig.axes, (0, 0));
@@ -85,7 +57,7 @@ void main() {
 
       testWidgets('SAFE-5 rotating stops until pressed again', (tester) async {
         final rig = await cockpit(tester, settings: settings);
-        final finger = await press(tester, rig, mode);
+        final finger = await rig.press(mode);
         expect(rig.axes, (6, 0));
         rig.setScreen(portrait);
         await tester.pump();
@@ -94,7 +66,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 200));
         expect(rig.axes, (0, 0));
         await finger.up();
-        final again = await press(tester, rig, mode);
+        final again = await rig.press(mode);
         expect(rig.axes, (6, 0));
         await again.up();
         await rig.close();
@@ -102,7 +74,7 @@ void main() {
 
       testWidgets('SAFE-7 a second finger on Stop wins', (tester) async {
         final rig = await cockpit(tester, settings: settings);
-        final finger = await press(tester, rig, mode);
+        final finger = await rig.press(mode);
         final stop = await tester.startGesture(
           tester.getCenter(find.byType(StopButton)),
         );
@@ -120,7 +92,7 @@ void main() {
         tester,
       ) async {
         final rig = await cockpit(tester, settings: settings);
-        final finger = await press(tester, rig, mode);
+        final finger = await rig.press(mode);
         rig.robot.statusPaused = true;
         await tester.pump(const Duration(milliseconds: 2100));
         await tester.pump();
@@ -144,7 +116,7 @@ void main() {
 
       testWidgets('SAFE-5 leaving the cockpit stops', (tester) async {
         final rig = await cockpit(tester, settings: settings);
-        final finger = await press(tester, rig, mode);
+        final finger = await rig.press(mode);
         expect(rig.device.awake && rig.device.isImmersive, isTrue);
         await rig.show(const SizedBox());
         expect(rig.axes, (0, 0));
@@ -157,8 +129,11 @@ void main() {
 
   testWidgets('SAFE-5 opening the drive settings stops first', (tester) async {
     var opened = 0;
-    final rig = await cockpit(tester, onOpenDriveSettings: () => opened++);
-    final finger = await press(tester, rig, ControlMode.joystick);
+    final rig = await cockpit(
+      tester,
+      onOpenDriveSettings: () async => opened++,
+    );
+    final finger = await rig.press(ControlMode.joystick);
     await tester.tap(find.bySemanticsLabel('Fahreinstellungen'));
     expect((opened, rig.axes), (1, (0, 0)));
     await finger.up();
@@ -167,7 +142,7 @@ void main() {
 
   testWidgets('SAFE-5 changing the mode stops and shows it', (tester) async {
     final rig = await cockpit(tester);
-    final finger = await press(tester, rig, ControlMode.joystick);
+    final finger = await rig.press(ControlMode.joystick);
     await tester.tap(find.bySemanticsLabel('Pfeile'));
     expect(rig.axes, (0, 0));
     await tester.pump();
@@ -184,7 +159,7 @@ void main() {
     tester,
   ) async {
     final rig = await cockpit(tester);
-    final finger = await press(tester, rig, ControlMode.joystick);
+    final finger = await rig.press(ControlMode.joystick);
     final center = tester.getCenter(find.byType(JoystickPad));
     final second = await tester.startGesture(center + const Offset(40, 40));
     await tester.pump(const Duration(milliseconds: 60));
@@ -237,7 +212,7 @@ void main() {
       settings: const AppSettings(chosenMode: ControlMode.tilt),
     );
     expect(rig.tilt.isListening, isFalse);
-    final finger = await press(tester, rig, ControlMode.tilt);
+    final finger = await rig.press(ControlMode.tilt);
     expect(rig.tilt.isListening, isTrue);
     await finger.up();
     expect(rig.tilt.isListening, isFalse);
@@ -286,7 +261,10 @@ void main() {
       await rig.show(
         Stack(
           children: [
-            CockpitScreen(session: rig.session, onOpenDriveSettings: () {}),
+            CockpitScreen(
+              session: rig.session,
+              onOpenDriveSettings: () async {},
+            ),
             EditableText(
               controller: TextEditingController(),
               focusNode: focus,
@@ -320,7 +298,7 @@ void main() {
     await tester.pump();
     expect(rig.settings.value.strength, 10);
     expect(rig.store.values['strength'], 10);
-    final finger = await press(tester, rig, ControlMode.joystick);
+    final finger = await rig.press(ControlMode.joystick);
     expect(rig.axes, (10, 0));
     await finger.up();
     await rig.close();
@@ -361,7 +339,7 @@ void main() {
       tester,
       settings: const AppSettings(haptics: false),
     );
-    final finger = await press(tester, rig, ControlMode.joystick);
+    final finger = await rig.press(ControlMode.joystick);
     await tester.tapAt(tester.getCenter(find.byType(StopButton)));
     rig.robot.statusPaused = true;
     await tester.pump(const Duration(seconds: 3));
@@ -387,7 +365,7 @@ void main() {
     final rig = await cockpit(tester);
     await tester.pump(const Duration(milliseconds: 2300));
     expect(find.textContaining('Warte auf das Kamerabild'), findsOneWidget);
-    final finger = await press(tester, rig, ControlMode.joystick);
+    final finger = await rig.press(ControlMode.joystick);
     expect(rig.axes, (6, 0));
     await finger.up();
     await rig.close();
@@ -422,7 +400,7 @@ void main() {
           await rig.connect();
           final screen = CockpitScreen(
             session: rig.session,
-            onOpenDriveSettings: () {},
+            onOpenDriveSettings: () async {},
           );
           for (final scale in [1.0, 2.0]) {
             for (final lost in [false, true]) {
@@ -446,12 +424,5 @@ void main() {
         }
       });
     }
-  }
-}
-
-Future<void> leanForward(WidgetTester tester, AppRig rig) async {
-  rig.tilt.tilt(const TiltReading(0, 9.8, 0));
-  for (var i = 0; i < 30; i++) {
-    rig.tilt.tilt(const TiltReading(0, 6, 7.7));
   }
 }
