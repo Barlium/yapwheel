@@ -14,10 +14,11 @@ class MicException implements Exception {
 
 /// Running recording: 16-bit little endian mono samples.
 class MicStream {
-  const MicStream({required this.sampleRate, required this.chunks});
+  MicStream({required this.sampleRate, required this.chunks});
 
-  /// What the device really delivers, may differ from the requested rate.
-  final int sampleRate;
+  /// What the device really delivers. May differ from the requested rate and
+  /// change while recording, for example when a headset connects.
+  int sampleRate;
 
   /// Ends or fails when the system takes the microphone away.
   final Stream<Uint8List> chunks;

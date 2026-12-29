@@ -1,16 +1,21 @@
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'core/camera/camera_link.dart';
 import 'core/control/control_isolate.dart';
 import 'core/protocol/protocol_constants.dart';
 import 'data/settings_repository.dart';
 import 'platform/device_channel.dart';
+import 'platform/io/file_sound_store.dart';
 import 'platform/io/http_camera_source.dart';
 import 'platform/io/system_time.dart';
 import 'platform/io/tcp_control_transport.dart';
+import 'platform/io/udp_datagram_sink.dart';
 import 'platform/network_channel.dart';
 import 'platform/phone_feedback.dart';
+import 'platform/phone_gateways.dart';
 import 'platform/preferences_store.dart';
+import 'platform/record_mic_source.dart';
 import 'session/robot_session.dart';
 import 'session/session_ports.dart';
 
@@ -44,6 +49,12 @@ class AppServices {
         haptics: const SystemHaptics(),
         wakeLock: const SystemWakeLock(),
         screenMode: const SystemScreenMode(),
+        createDatagrams: UdpDatagramSink.new,
+        microphone: RecordMicSource(),
+        permissions: const ChannelPermissionGate(),
+        gallery: const GalGallerySink(),
+        files: const SystemFilePicker(),
+        soundStore: FileSoundStore(getApplicationSupportDirectory),
         connectRetryWindow: isIos
             ? ControlTiming.localNetworkRetryWindow
             : Duration.zero,

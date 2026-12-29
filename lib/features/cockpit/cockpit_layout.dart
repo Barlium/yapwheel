@@ -15,6 +15,7 @@ import 'overlay_tile.dart';
 import 'speed_widgets.dart';
 import 'status_widgets.dart';
 import 'stop_button.dart';
+import 'talk_button.dart';
 
 /// What both cockpit layouts need.
 class CockpitParts {
@@ -23,14 +24,42 @@ class CockpitParts {
     required this.mode,
     required this.onPickMode,
     required this.onOpenDriveSettings,
+    required this.onOpenSounds,
   });
 
   final RobotSession session;
   final ControlMode mode;
   final ValueChanged<ControlMode> onPickMode;
   final VoidCallback onOpenDriveSettings;
+  final VoidCallback onOpenSounds;
 
   bool get isReady => session.link.phase == LinkPhase.ready;
+
+  /// Stop above talk, for the thumb that does not drive.
+  Widget actions({
+    required double width,
+    required double stopHeight,
+    required double gap,
+  }) => Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: gap,
+    children: [
+      StopButton(session: session, size: Size(width, stopHeight)),
+      TalkButton(session: session, size: width, enabled: isReady),
+    ],
+  );
+
+  /// Off as long as there is no picture.
+  Widget photoTile(BuildContext context, {Color color = AppColors.overlay}) =>
+      ValueListenableBuilder(
+        valueListenable: session.camera.image,
+        builder: (context, image, _) => OverlayTile(
+          label: AppLocalizations.of(context).takePhoto,
+          icon: AppIcons.camera,
+          color: color,
+          onTap: image == null ? null : session.takePhoto,
+        ),
+      );
 
   Widget camera() => ListenableBuilder(
     listenable: session.telemetry,
@@ -123,14 +152,23 @@ class _TopBar extends StatelessWidget {
           icon: AppIcons.power,
           onTap: session.disconnect,
         ),
-        Flexible(
-          child: OverlayBar(child: ConnectionLabel(session: session)),
-        ),
-        const Spacer(),
-        Flexible(
+        Expanded(
           flex: 2,
-          child: OverlayBar(child: TelemetryLabel(session: session)),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            heightFactor: 1,
+            child: OverlayBar(child: ConnectionLabel(session: session)),
+          ),
         ),
+        Expanded(
+          flex: 3,
+          child: Align(
+            alignment: Alignment.centerRight,
+            heightFactor: 1,
+            child: OverlayBar(child: TelemetryLabel(session: session)),
+          ),
+        ),
+        parts.photoTile(context),
         OverlayTile(
           label: texts.driveSettings,
           icon: AppIcons.sliders,
@@ -151,6 +189,7 @@ class _BottomRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = parts.session;
+    final leftHanded = session.settings.value.leftHanded;
     final gap = compact ? 10.0 : 22.0;
     final row = [
       DrivePad(
@@ -160,21 +199,32 @@ class _BottomRow extends StatelessWidget {
         enabled: parts.isReady,
       ),
       SizedBox(width: gap),
-      Expanded(child: _bar()),
-      SizedBox(width: gap),
-      StopButton(session: session, size: Size(100, 64) * scale),
+      Expanded(child: _bar(leftHanded: leftHanded)),
+      const SizedBox(width: 10),
+      OverlayTile(
+        label: AppLocalizations.of(context).sounds,
+        icon: AppIcons.music,
+        size: compact ? AppSizes.touch : AppSizes.button,
+        onTap: parts.onOpenSounds,
+      ),
+      SizedBox(width: compact ? 8 : 12),
+      parts.actions(
+        width: 100 * scale,
+        stopHeight: 64 * scale,
+        gap: compact ? 8 : 12,
+      ),
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
-      children: session.settings.value.leftHanded ? row.reversed.toList() : row,
+      children: leftHanded ? row.reversed.toList() : row,
     );
   }
 
-  Widget _bar() => Align(
-    alignment: Alignment.bottomCenter,
+  Widget _bar({required bool leftHanded}) => Align(
+    alignment: leftHanded ? Alignment.bottomRight : Alignment.bottomLeft,
     heightFactor: 1,
     child: Container(
-      constraints: const BoxConstraints(maxWidth: 420),
+      constraints: const BoxConstraints(maxWidth: 384),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.overlay,
@@ -286,7 +336,11 @@ class PortraitCockpit extends StatelessWidget {
         color: AppColors.panelSolid,
       ),
       const Spacer(),
-      StopButton(session: session, size: Size(actionWidth, 80 * scale)),
+      parts.actions(
+        width: actionWidth,
+        stopHeight: 80 * scale,
+        gap: 12 * scale,
+      ),
     ];
     return Row(
       children: session.settings.value.leftHanded ? row.reversed.toList() : row,
@@ -304,6 +358,13 @@ class PortraitCockpit extends StatelessWidget {
           color: AppColors.panelSolid,
           onTap: parts.session.disconnect,
         ),
+        OverlayTile(
+          label: texts.sounds,
+          icon: AppIcons.music,
+          color: AppColors.panelSolid,
+          onTap: parts.onOpenSounds,
+        ),
+        parts.photoTile(context, color: AppColors.panelSolid),
         OverlayTile(
           label: texts.driveSettings,
           icon: AppIcons.sliders,

@@ -1,9 +1,14 @@
 import '../core/camera/camera_link.dart';
 import '../core/control/control_link.dart';
+import '../core/ports/datagram_sink.dart';
 import '../core/ports/gateways.dart';
+import '../core/ports/mic_source.dart';
 import '../core/ports/network_binder.dart';
+import '../core/ports/permission_gate.dart';
+import '../core/ports/stores.dart';
 import '../core/ports/tilt_source.dart';
 import '../core/ports/time.dart';
+import 'sound_library.dart';
 
 /// Everything a [RobotSession] needs from outside.
 class SessionPorts {
@@ -17,6 +22,13 @@ class SessionPorts {
     required this.haptics,
     required this.wakeLock,
     required this.screenMode,
+    required this.createDatagrams,
+    required this.microphone,
+    required this.permissions,
+    required this.gallery,
+    required this.files,
+    required this.soundStore,
+    this.convertWav = convertWavInIsolate,
     this.connectRetryWindow = Duration.zero,
     this.asksForLocalNetwork = false,
   });
@@ -30,6 +42,13 @@ class SessionPorts {
   final Haptics haptics;
   final WakeLock wakeLock;
   final ScreenMode screenMode;
+  final DatagramSinkFactory createDatagrams;
+  final MicSource microphone;
+  final PermissionGate permissions;
+  final GallerySink gallery;
+  final FilePickerGateway files;
+  final SoundStore soundStore;
+  final WavConverter convertWav;
 
   /// See `ControlSession.retryWindow`.
   final Duration connectRetryWindow;

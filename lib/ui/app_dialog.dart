@@ -14,15 +14,9 @@ Future<bool> showAppDialog(
   bool canCancel = false,
 }) async {
   final texts = AppLocalizations.of(context);
-  final result = await showGeneralDialog<bool>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: texts.cancel,
-    barrierColor: const Color(0x99000000),
-    transitionDuration: AppMotion.of(context, AppMotion.quick),
-    transitionBuilder: (_, animation, _, child) =>
-        FadeTransition(opacity: animation, child: child),
-    pageBuilder: (context, _, _) => AppDialogFrame(
+  final result = await showAppPanel<bool>(
+    context,
+    (context) => AppDialogFrame(
       title: title,
       actions: [
         AppButton(
@@ -41,6 +35,19 @@ Future<bool> showAppDialog(
   );
   return result ?? false;
 }
+
+/// Shows an [AppDialogFrame] above everything. Tapping beside it closes it.
+Future<T?> showAppPanel<T>(BuildContext context, WidgetBuilder builder) =>
+    showGeneralDialog<T>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: AppLocalizations.of(context).cancel,
+      barrierColor: const Color(0x99000000),
+      transitionDuration: AppMotion.of(context, AppMotion.quick),
+      transitionBuilder: (_, animation, _, child) =>
+          FadeTransition(opacity: animation, child: child),
+      pageBuilder: (context, _, _) => builder(context),
+    );
 
 class AppDialogFrame extends StatelessWidget {
   const AppDialogFrame({

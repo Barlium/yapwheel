@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../../core/audio/audio_controller.dart';
 import '../../core/control/link_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../session/message_board.dart';
@@ -16,7 +17,11 @@ class CockpitNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([session.messages, session.telemetry]),
+    listenable: Listenable.merge([
+      session.messages,
+      session.telemetry,
+      session.audio,
+    ]),
     builder: (context, _) {
       final (text, warning) = _current(AppLocalizations.of(context));
       if (text == null) return const SizedBox.shrink();
@@ -46,10 +51,15 @@ class CockpitNotice extends StatelessWidget {
       return (messageText(message, texts), message.isProblem);
     }
     if (session.link.phase != LinkPhase.ready) return (null, false);
+    final audio = session.audio;
+    if (audio.isTalking) return (texts.talkNotice, false);
     if (session.camera.frozenFor case final frozen?) {
       return (texts.cameraFrozen(frozen.inSeconds), true);
     }
     if (session.camera.isMissing) return (texts.cameraWaiting, true);
+    if (audio.controller.activity == AudioActivity.playing) {
+      return (texts.soundNotice(audio.soundName ?? ''), false);
+    }
     return (null, false);
   }
 }

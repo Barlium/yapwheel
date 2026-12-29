@@ -20,6 +20,11 @@ class FakeTime implements MonotonicClock {
   void advance(int milliseconds) =>
       _async.elapse(Duration(milliseconds: milliseconds));
 
+  /// The app hangs: time passes, then everything overdue runs at once.
+  void hang(int milliseconds) => _async
+    ..elapseBlocking(Duration(milliseconds: milliseconds))
+    ..elapse(Duration.zero);
+
   /// Runs everything that is waiting without moving the clock.
   void settle() => _async.flushMicrotasks();
 }

@@ -9,6 +9,7 @@ import 'features/cockpit/cockpit_screen.dart';
 import 'features/connect/connecting_screen.dart';
 import 'features/connect/failure_screen.dart';
 import 'features/connect/start_screen.dart';
+import 'features/sounds/sounds_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/theme.dart';
 import 'ui/tokens.dart';
@@ -102,6 +103,7 @@ class _Home extends StatelessWidget {
           return CockpitScreen(
             session: session,
             onOpenDriveSettings: () async {},
+            onOpenSounds: () => _open(context, SoundsScreen(session: session)),
           );
         }
         if (link.phase == LinkPhase.failed) {
@@ -120,6 +122,9 @@ class _Home extends StatelessWidget {
       },
     );
   }
+
+  Future<void> _open(BuildContext context, Widget page) =>
+      Navigator.of(context).push(_pageRoute((_) => page));
 
   Widget _backToStart(Widget screen) => PopScope(
     canPop: false,

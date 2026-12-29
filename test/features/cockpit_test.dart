@@ -15,6 +15,12 @@ const landscape = Size(844, 390);
 const portrait = Size(390, 844);
 
 void main() {
+  RenderObject stopTarget() => find
+      .descendant(of: find.byType(StopButton), matching: find.byType(Listener))
+      .evaluate()
+      .first
+      .renderObject!;
+
   Future<AppRig> cockpit(
     WidgetTester tester, {
     AppSettings settings = const AppSettings(),
@@ -28,6 +34,7 @@ void main() {
       CockpitScreen(
         session: rig.session,
         onOpenDriveSettings: onOpenDriveSettings ?? () async {},
+        onOpenSounds: () async {},
       ),
       size: size,
       screenReader: screenReader,
@@ -264,6 +271,7 @@ void main() {
             CockpitScreen(
               session: rig.session,
               onOpenDriveSettings: () async {},
+              onOpenSounds: () async {},
             ),
             EditableText(
               controller: TextEditingController(),
@@ -401,6 +409,7 @@ void main() {
           final screen = CockpitScreen(
             session: rig.session,
             onOpenDriveSettings: () async {},
+            onOpenSounds: () async {},
           );
           for (final scale in [1.0, 2.0]) {
             for (final lost in [false, true]) {
@@ -416,7 +425,23 @@ void main() {
               final stop = tester.getRect(find.byType(StopButton));
               expect((Offset.zero & size).contains(stop.topLeft), isTrue);
               expect((Offset.zero & size).contains(stop.bottomRight), isTrue);
-              expect(find.byType(StopButton).hitTestable(), findsOneWidget);
+              // SAFE-7: nothing may cover any part of it.
+              for (final point in [
+                stop.center,
+                stop.deflate(3).topLeft,
+                stop.deflate(3).topRight,
+                stop.deflate(3).bottomLeft,
+                stop.deflate(3).bottomRight,
+              ]) {
+                expect(
+                  tester
+                      .hitTestOnBinding(point)
+                      .path
+                      .any((entry) => entry.target == stopTarget()),
+                  isTrue,
+                  reason: '$point is covered',
+                );
+              }
               expect(stop.shortestSide, greaterThanOrEqualTo(48));
             }
           }

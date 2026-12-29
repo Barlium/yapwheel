@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../data/app_settings.dart';
@@ -6,6 +8,7 @@ import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'cockpit_keys.dart';
 import 'cockpit_layout.dart';
+import 'talk_button.dart';
 
 /// Driving with the live picture.
 class CockpitScreen extends StatefulWidget {
@@ -13,12 +16,14 @@ class CockpitScreen extends StatefulWidget {
     super.key,
     required this.session,
     required this.onOpenDriveSettings,
+    required this.onOpenSounds,
   });
 
   final RobotSession session;
 
   /// Completes when the user is back.
   final Future<void> Function() onOpenDriveSettings;
+  final Future<void> Function() onOpenSounds;
 
   @override
   State<CockpitScreen> createState() => _CockpitScreenState();
@@ -26,7 +31,10 @@ class CockpitScreen extends StatefulWidget {
 
 class _CockpitScreenState extends State<CockpitScreen>
     with WidgetsBindingObserver {
-  late final _keys = CockpitKeys(widget.session);
+  late final _keys = CockpitKeys(
+    widget.session,
+    onTalk: () => unawaited(talkOrAsk(context, widget.session)),
+  );
   (Size, EdgeInsets)? _screen;
 
   @override
@@ -100,6 +108,7 @@ class _CockpitScreenState extends State<CockpitScreen>
                 onPickMode: _pickMode,
                 onOpenDriveSettings: () =>
                     _leaveFor(widget.onOpenDriveSettings),
+                onOpenSounds: () => _leaveFor(widget.onOpenSounds),
               );
               final size = MediaQuery.sizeOf(context);
               return size.width > size.height

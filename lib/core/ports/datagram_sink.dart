@@ -23,3 +23,5 @@ abstract interface class DatagramSink {
 
   void close();
 }
+
+typedef DatagramSinkFactory = DatagramSink Function();

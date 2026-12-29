@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yapwheel/app.dart';
 import 'package:yapwheel/composition.dart';
+import 'package:yapwheel/core/audio/pcm.dart';
+import 'package:yapwheel/core/audio/wav.dart';
 import 'package:yapwheel/core/camera/camera_link.dart';
 import 'package:yapwheel/core/control/control_engine.dart';
 import 'package:yapwheel/core/control/control_link.dart';
@@ -23,6 +25,7 @@ import 'package:yapwheel/session/session_ports.dart';
 import 'package:yapwheel/ui/theme.dart';
 import 'package:yapwheel/ui/tokens.dart';
 
+import 'fake_mic.dart';
 import 'fake_platform.dart';
 import 'fake_transport.dart';
 
@@ -41,6 +44,19 @@ class WidgetClock implements MonotonicClock {
 
 /// Finds the shown screen for golden images.
 const appRigScreen = ValueKey('screen');
+
+/// The four sounds of the design.
+Future<void> fillSounds(AppRig rig) async {
+  for (final (name, seconds) in [
+    ('Hallo zusammen', 2.0),
+    ('Platz da!', 1.4),
+    ('Fanfare', 3.2),
+    ('Gute Nacht', 2.1),
+  ]) {
+    final samples = List.filled((seconds * 11025).round(), 9000.0);
+    await rig.session.sounds.repository.add(name, encodePcm16(samples));
+  }
+}
 
 /// A whole session against a robot in memory, for widget tests.
 class AppRig {
@@ -69,6 +85,10 @@ class AppRig {
   final tilt = FakeTiltSource();
   final device = FakeDevice();
   final store = FakeSettingsStore();
+  final gate = FakePermissionGate();
+  final gateways = FakeGateways();
+  final soundStore = FakeSoundStore();
+  late final mic = FakeMic(scheduler);
   late final WidgetClock clock;
   late final RobotModel robot;
   late final FakeNetwork network;
@@ -94,6 +114,13 @@ class AppRig {
     haptics: device,
     wakeLock: device,
     screenMode: device,
+    createDatagrams: network.createDatagrams,
+    microphone: mic,
+    permissions: gate,
+    gallery: gateways,
+    files: gateways,
+    soundStore: soundStore,
+    convertWav: (file) async => importWav(file),
     asksForLocalNetwork: asksForLocalNetwork,
     connectRetryWindow: connectRetryWindow,
   );

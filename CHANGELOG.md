@@ -17,3 +17,4 @@ All notable changes. Versions follow [SemVer](https://semver.org).
 - Settings that survive wrong stored values.
 - Guided connecting with real progress and help that fits the problem.
 - Android keeps the traffic on the robot's Wi-Fi although it has no internet.
+- Talking through the robot, own sounds from recordings and WAV files, photos.

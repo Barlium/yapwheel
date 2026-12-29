@@ -19,3 +19,7 @@ Choices that are not obvious from the code, newest last.
 | 13 | The help about the local network permission is only shown on iPhones, unless the system reports exactly this reason. | Android with target SDK 36 has no such permission. |
 | 14 | Own channel `yapwheel/device` for the microphone permission and the screen rotation. | No plugin in use can tell "denied" from "blocked", and tilt control needs the rotation. |
 | 15 | Phones in other languages get English. | More people understand it. |
+| 16 | The file picker offers all files, not only WAV. | Many Android file managers do not know the type and would grey the files out. The importer checks the content. |
+| 17 | `WRITE_EXTERNAL_STORAGE` up to Android 10. | Without it a photo cannot be saved there. Newer versions need no permission. |
+| 18 | Renaming and deleting sit behind a pencil in each row. | The design shows no place for them, but both are required. |
+| 19 | A sound keeps playing when its screen is closed. | Driving while a sound plays is wanted. Stop, losing the signal and leaving the app end it. |

@@ -7,5 +7,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final services = AppServices.device();
   await services.settings.load();
+  await services.session.sounds.load();
   runApp(YapwheelApp(services: services));
 }

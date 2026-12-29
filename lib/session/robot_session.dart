@@ -5,12 +5,16 @@ import 'package:flutter/foundation.dart';
 import '../core/control/control_session.dart';
 import '../core/control/link_state.dart';
 import '../core/input/drive_input.dart';
+import '../core/ports/gateways.dart';
 import '../core/ports/tilt_source.dart';
 import '../core/ports/time.dart';
 import '../data/settings_repository.dart';
+import '../data/sound_repository.dart';
 import 'camera_feed.dart';
 import 'message_board.dart';
+import 'session_audio.dart';
 import 'session_ports.dart';
+import 'sound_library.dart';
 
 /// Connects the logic with the screens. Notifies when the connection state
 /// changes. Faster things have their own listenables, so the picture or the
@@ -30,6 +34,18 @@ class RobotSession extends ChangeNotifier {
       onState: _stateChanged,
       onTelemetry: telemetry.notify,
     );
+    audio = SessionAudio(
+      ports: _ports,
+      control: control,
+      settings: settings,
+      messages: messages,
+    );
+    sounds = SoundLibrary(
+      repository: SoundRepository(_ports.soundStore),
+      files: _ports.files,
+      convert: _ports.convertWav,
+      audio: audio,
+    );
     settings.addListener(_applySettings);
     _applySettings();
   }
@@ -47,6 +63,8 @@ class RobotSession extends ChangeNotifier {
   final controls = Pulse();
   late final DriveInput input;
   late final ControlSession control;
+  late final SessionAudio audio;
+  late final SoundLibrary sounds;
   StreamSubscription<TiltReading>? _tilt;
   ScheduledTask? _ticker;
   LinkPhase _lastPhase = LinkPhase.disconnected;
@@ -87,12 +105,16 @@ class RobotSession extends ChangeNotifier {
   /// SAFE-7: the stop button.
   void stopAll({bool vibrate = true}) {
     halt();
+    audio.stop();
     if (vibrate && settings.value.haptics) _ports.haptics.medium();
   }
 
   /// SAFE-6: anything but the foreground stops everything.
   void appStateChanged({required bool resumed, required bool hidden}) {
-    if (!resumed) stopAll(vibrate: false);
+    if (!resumed) {
+      stopAll(vibrate: false);
+      sounds.recorder.stop();
+    }
     if (hidden && !_inBackground) {
       _inBackground = true;
       camera.close();
@@ -120,10 +142,27 @@ class RobotSession extends ChangeNotifier {
       // The controls are being removed and must not rebuild any more.
       _isLeaving = true;
       halt();
+      audio.talkUpQuietly();
       _isLeaving = false;
     }
     unawaited(_ports.screenMode.immersive(enabled: visible));
     unawaited(visible ? _ports.wakeLock.enable() : _ports.wakeLock.disable());
+  }
+
+  /// N-06: the original JPEG of the camera, not a screenshot.
+  Future<void> takePhoto() async {
+    final jpeg = camera.lastJpeg;
+    if (jpeg == null) return;
+    try {
+      await _ports.gallery.saveJpeg(jpeg);
+      messages.show(SessionMessage.photoSaved);
+    } on GalleryException catch (error) {
+      messages.show(switch (error.failure) {
+        GalleryFailure.denied => SessionMessage.photoDenied,
+        GalleryFailure.full => SessionMessage.photoFull,
+        GalleryFailure.other => SessionMessage.photoFailed,
+      });
+    }
   }
 
   Future<void> _followTilt() async {
@@ -152,6 +191,7 @@ class RobotSession extends ChangeNotifier {
   void _stateChanged(LinkState state) {
     final phase = state.phase;
     input.enabled = phase == LinkPhase.ready;
+    if (phase != LinkPhase.ready) audio.stop();
     if (_lastPhase == LinkPhase.ready &&
         phase != LinkPhase.ready &&
         phase != LinkPhase.disconnected) {
@@ -192,6 +232,8 @@ class RobotSession extends ChangeNotifier {
     settings.removeListener(_applySettings);
     unawaited(_tilt?.cancel());
     _ticker?.cancel();
+    sounds.dispose();
+    audio.dispose();
     unawaited(control.dispose());
     unawaited(camera.dispose());
     messages.dispose();

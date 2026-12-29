@@ -7,11 +7,17 @@ class AppCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-  });
+  }) : color = AppColors.card;
+
+  /// Something the user should read now.
+  const AppCard.notice({super.key, required this.child})
+    : padding = const EdgeInsets.all(16),
+      color = AppColors.amber;
 
   /// Rows with lines between them.
   AppCard.rows({super.key, required List<Widget> rows})
     : padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+      color = AppColors.card,
       child = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -28,12 +34,13 @@ class AppCard extends StatelessWidget {
 
   final Widget child;
   final EdgeInsets padding;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: padding,
     decoration: BoxDecoration(
-      color: AppColors.card,
+      color: color,
       borderRadius: BorderRadius.circular(AppRadii.card),
     ),
     child: child,

@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:yapwheel/core/ports/gateways.dart';
 import 'package:yapwheel/core/ports/network_binder.dart';
+import 'package:yapwheel/core/ports/permission_gate.dart';
 import 'package:yapwheel/core/ports/stores.dart';
 import 'package:yapwheel/core/ports/tilt_source.dart';
 
@@ -98,5 +100,107 @@ class FakeSettingsStore implements SettingsStore {
     if (fails) throw const StorageException(full: true, detail: 'fake');
     writes.add(key);
     values[key] = value;
+  }
+}
+
+class FakePermissionGate implements PermissionGate {
+  PermissionResult state = PermissionResult.granted;
+
+  /// What the user answers when asked.
+  PermissionResult answer = PermissionResult.granted;
+  final log = <String>[];
+
+  @override
+  Future<PermissionResult> microphone() async => state;
+
+  @override
+  Future<PermissionResult> requestMicrophone() async {
+    log.add('request');
+    return state = answer;
+  }
+
+  @override
+  Future<void> openAppSettings() async => log.add('settings');
+}
+
+/// Gallery, file picker, sharing and browser.
+class FakeGateways
+    implements GallerySink, FilePickerGateway, ShareGateway, UrlOpener {
+  final photos = <Uint8List>[];
+  GalleryFailure? galleryFailure;
+
+  /// Null means that the user cancels.
+  PickedFile? file;
+  final shared = <String>[];
+  final opened = <Uri>[];
+  bool works = true;
+
+  void offer(String name, Uint8List bytes, {int? size}) => file = PickedFile(
+    name: name,
+    size: size ?? bytes.length,
+    read: () async => bytes,
+  );
+
+  @override
+  Future<void> saveJpeg(Uint8List jpeg) async {
+    if (galleryFailure case final failure?) throw GalleryException(failure);
+    photos.add(jpeg);
+  }
+
+  @override
+  Future<PickedFile?> pickSound() async => file;
+
+  @override
+  Future<bool> shareText(String text, {required String subject}) async {
+    if (works) shared.add(text);
+    return works;
+  }
+
+  @override
+  Future<bool> open(Uri url) async {
+    if (works) opened.add(url);
+    return works;
+  }
+}
+
+class FakeSoundStore implements SoundStore {
+  String? index;
+  final files = <String, Uint8List>{};
+
+  /// Thrown by every coming call.
+  StorageException? failure;
+
+  void _check() {
+    if (failure case final failure?) throw failure;
+  }
+
+  @override
+  Future<String?> readIndex() async {
+    _check();
+    return index;
+  }
+
+  @override
+  Future<void> writeIndex(String json) async {
+    _check();
+    index = json;
+  }
+
+  @override
+  Future<Uint8List> read(String id) async {
+    _check();
+    return files[id] ?? (throw const StorageException(detail: 'missing'));
+  }
+
+  @override
+  Future<void> write(String id, Uint8List wav) async {
+    _check();
+    files[id] = wav;
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    _check();
+    files.remove(id);
   }
 }

@@ -7,7 +7,7 @@ import '../../session/robot_session.dart';
 /// F-06 to F-08: keyboard on tablets. Only real presses and releases count,
 /// the system's key repeat is ignored.
 class CockpitKeys {
-  CockpitKeys(this._session);
+  CockpitKeys(this._session, {required this.onTalk});
 
   static final _directions = {
     LogicalKeyboardKey.keyW: DriveDirection.forward,
@@ -21,6 +21,7 @@ class CockpitKeys {
   };
 
   final RobotSession _session;
+  final VoidCallback onTalk;
   final _held = <LogicalKeyboardKey>{};
 
   KeyEventResult handle(KeyEvent event) {
@@ -28,6 +29,11 @@ class CockpitKeys {
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.space) {
       if (event is KeyDownEvent) _session.stopAll();
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.keyT) {
+      if (event is KeyDownEvent) onTalk();
+      if (event is KeyUpEvent) _session.audio.talkUp();
       return KeyEventResult.handled;
     }
     final direction = _directions[key];

@@ -71,4 +71,16 @@ abstract final class AudioFormat {
 
   /// 640 samples at 11,025 Hz: 58.05 ms.
   static const packetMicros = samplesPerPacket * 1000000 / sampleRate;
+
+  /// Requested from the microphone.
+  static const microphoneRate = 44100;
+}
+
+abstract final class SoundLimits {
+  static const maxRecording = Duration(seconds: 30);
+  static const minRecording = Duration(milliseconds: 300);
+  static const maxImport = Duration(seconds: 60);
+  static const maxImportBytes = 50 * 1024 * 1024;
+  static const minRate = 8000;
+  static const maxRate = 96000;
 }

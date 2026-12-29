@@ -25,7 +25,11 @@ void main() {
     await rig.connect();
     await rig.showPicture();
     await rig.show(
-      CockpitScreen(session: rig.session, onOpenDriveSettings: () async {}),
+      CockpitScreen(
+        session: rig.session,
+        onOpenDriveSettings: () async {},
+        onOpenSounds: () async {},
+      ),
       size: size,
       padding: padding,
     );
@@ -50,6 +54,22 @@ void main() {
   golden('cockpit_portrait', portrait, padding: _notchPortrait);
   golden('cockpit_small', const Size(568, 320));
   golden('cockpit_tablet', const Size(1180, 820));
+
+  golden(
+    'cockpit_talking',
+    landscape,
+    padding: _notchLandscape,
+    arrange: (rig) async {
+      await rig.session.audio.talkDown();
+      await rig.tester.pump(const Duration(milliseconds: 100));
+    },
+  );
+  golden(
+    'cockpit_left_handed',
+    landscape,
+    padding: _notchLandscape,
+    settings: const AppSettings(leftHanded: true),
+  );
 
   Future<void> freeze(AppRig rig) async {
     rig.robot.cameraFrozen = true;

@@ -13,7 +13,7 @@ class GalleryException implements Exception {
 
 abstract interface class GallerySink {
   /// Throws a [GalleryException].
-  Future<void> saveJpeg(Uint8List jpeg, String name);
+  Future<void> saveJpeg(Uint8List jpeg);
 }
 
 class PickedFile {
