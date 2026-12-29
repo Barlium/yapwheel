@@ -36,6 +36,7 @@ flutter:
   generate: true
   assets:
     - assets/licenses/
+    - assets/practice/
   fonts:
     - family: Barlow
       fonts:
