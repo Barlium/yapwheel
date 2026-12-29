@@ -6,7 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_page.dart';
 import '../../ui/app_rows.dart';
-import '../../ui/theme.dart';
+import '../../ui/app_text.dart';
 import 'text_screen.dart';
 
 /// N-14 and all licences. Everything is part of the app and readable offline.
@@ -76,7 +76,7 @@ class _LegalScreenState extends State<LegalScreen> {
             ),
           ],
         ),
-        Text(texts.licensePackages, style: AppText.label),
+        AppText(texts.licensePackages, TextRole.label),
         FutureBuilder(
           future: _packages,
           builder: (context, snapshot) => AppCard.rows(

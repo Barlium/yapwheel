@@ -2,8 +2,10 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/app_localizations.dart';
 import 'app_icons.dart';
+import 'app_text.dart';
+import 'look.dart';
+import 'surface.dart';
 import 'tappable.dart';
-import 'theme.dart';
 import 'tokens.dart';
 
 /// Light page with a header, scrolling content and actions that stay visible.
@@ -31,16 +33,20 @@ class AppPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = AppLook.of(context);
+    final screenPadding = MediaQuery.paddingOf(context);
     final size = MediaQuery.sizeOf(context);
     final sideways = size.width > size.height && size.height < _lowScreen;
     final top = header ?? _PageHeader(title: title!, onBack: onBack);
     final content = SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-      child: _limited(
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: children,
+      child: RepaintBoundary(
+        child: _limited(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: children,
+          ),
         ),
       ),
     );
@@ -50,33 +56,40 @@ class AppPage extends StatelessWidget {
       spacing: 12,
       children: actions,
     );
-    return ColoredBox(
-      color: AppColors.ground,
+    return DecoratedBox(
+      decoration: look.page(isPlain: AppLook.isPlain(context)),
       child: DefaultTextStyle(
-        style: AppText.body,
+        style: AppText.styleOf(context, TextRole.body),
         child: SafeArea(
           minimum: const EdgeInsets.only(bottom: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (sideways) top else _limited(top),
+              DecoratedBox(
+                decoration: look.pageHeader(screenPadding),
+                child: sideways ? top : _limited(top),
+              ),
               Expanded(
-                child: sideways && actions.isNotEmpty
-                    ? Row(
-                        children: [
-                          Expanded(child: content),
-                          SizedBox(
-                            width: _sideWidth,
-                            child: Center(
-                              child: SingleChildScrollView(
-                                padding: const EdgeInsets.only(right: 20),
-                                child: buttons,
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: look.pageEdge(screenPadding),
+                  child: sideways && actions.isNotEmpty
+                      ? Row(
+                          children: [
+                            Expanded(child: content),
+                            SizedBox(
+                              width: _sideWidth,
+                              child: Center(
+                                child: SingleChildScrollView(
+                                  padding: const EdgeInsets.only(right: 20),
+                                  child: buttons,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
-                      )
-                    : content,
+                          ],
+                        )
+                      : content,
+                ),
               ),
               if (!sideways && actions.isNotEmpty)
                 Padding(
@@ -110,22 +123,47 @@ class _PageHeader extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(14, 6, 20, 0),
     child: Row(
       children: [
-        Tappable(
+        PageHeaderButton(
           label: AppLocalizations.of(context).back,
+          icon: AppIcons.back,
           onTap: onBack ?? () => Navigator.of(context).maybePop(),
-          child: const SizedBox.square(
-            dimension: AppSizes.touch,
-            child: Center(child: AppIcon(AppIcons.back, size: 26)),
-          ),
         ),
-        const SizedBox(width: 4),
+        SizedBox(width: AppLook.of(context).headerGap),
         Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(title, style: AppText.title),
-          ),
+          child: Semantics(header: true, child: AppText(title, TextRole.title)),
         ),
       ],
     ),
   );
+}
+
+/// Icon button in the header of a page.
+class PageHeaderButton extends StatelessWidget {
+  const PageHeaderButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final String icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppLook.of(context).colors;
+    return Tappable(
+      label: label,
+      onTap: onTap,
+      child: Surface(
+        kind: SurfaceKind.header,
+        color: colors.headerButton,
+        width: AppSizes.touch,
+        height: AppSizes.touch,
+        alignment: Alignment.center,
+        child: AppIcon(icon, size: 26, color: colors.onHeaderButton),
+      ),
+    );
+  }
 }

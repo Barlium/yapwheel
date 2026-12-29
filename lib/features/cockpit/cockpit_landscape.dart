@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_icons.dart';
+import '../../ui/look.dart';
+import '../../ui/surface.dart';
 import '../../ui/tokens.dart';
 import 'cockpit_notices.dart';
 import 'cockpit_parts.dart';
@@ -36,7 +38,7 @@ class LandscapeCockpit extends StatelessWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
-            parts.camera(),
+            parts.camera(context),
             Padding(
               padding: padding,
               child: Stack(
@@ -137,7 +139,7 @@ class _BottomRow extends StatelessWidget {
         enabled: parts.isReady,
       ),
       SizedBox(width: gap),
-      Expanded(child: _bar(leftHanded: leftHanded)),
+      Expanded(child: _bar(context, leftHanded: leftHanded)),
       const SizedBox(width: 10),
       OverlayTile(
         label: AppLocalizations.of(context).sounds,
@@ -158,16 +160,15 @@ class _BottomRow extends StatelessWidget {
     );
   }
 
-  Widget _bar({required bool leftHanded}) => Align(
+  Widget _bar(BuildContext context, {required bool leftHanded}) => Align(
     alignment: leftHanded ? Alignment.bottomRight : Alignment.bottomLeft,
     heightFactor: 1,
-    child: Container(
+    child: Surface(
+      kind: SurfaceKind.bar,
       constraints: const BoxConstraints(maxWidth: 384),
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.overlay,
-        borderRadius: BorderRadius.circular(AppRadii.largeButton),
-      ),
+      color: AppLook.of(context).colors.bar,
+      radius: AppRadii.largeButton,
       child: Row(
         children: [
           ModeSwitch(mode: parts.mode, onPick: parts.onPickMode),

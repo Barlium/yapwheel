@@ -6,9 +6,9 @@ import '../../ui/app_buttons.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_icons.dart';
 import '../../ui/app_page.dart';
-import '../../ui/tappable.dart';
-import '../../ui/theme.dart';
-import '../../ui/tokens.dart';
+import '../../ui/app_text.dart';
+import '../../ui/look.dart';
+import '../../ui/surface.dart';
 import 'wifi_settings.dart';
 
 /// Leads through switching on, Wi-Fi and connecting.
@@ -40,7 +40,7 @@ class StartScreen extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          child: Text(texts.startTitle, style: AppText.hero),
+          child: AppText(texts.startTitle, TextRole.hero),
         ),
         const SizedBox.shrink(),
         _Step(
@@ -58,7 +58,7 @@ class StartScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 10,
             children: [
-              Text(texts.wifiStepHint, style: AppText.hint),
+              AppText(texts.wifiStepHint, TextRole.hint),
               AppButton(
                 label: texts.openWifiSettings,
                 look: ButtonLook.outline,
@@ -74,10 +74,8 @@ class StartScreen extends StatelessWidget {
           trailing: AppLink(label: texts.change, onTap: onOpenSettings),
           child: ValueListenableBuilder(
             valueListenable: session.settings,
-            builder: (context, settings, _) => Text(
-              settings.host,
-              style: AppText.hint.copyWith(fontFeatures: AppText.tabular),
-            ),
+            builder: (context, settings, _) =>
+                AppText(settings.host, TextRole.hintNumber),
           ),
         ),
       ],
@@ -97,14 +95,11 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 6, 10, 0),
       child: Row(
         children: [
-          Expanded(child: Text(texts.appTitle, style: AppText.label)),
-          Tappable(
+          Expanded(child: AppText(texts.appTitle, TextRole.brand)),
+          PageHeaderButton(
             label: texts.settings,
+            icon: AppIcons.sliders,
             onTap: onOpenSettings,
-            child: const SizedBox.square(
-              dimension: AppSizes.touch,
-              child: Center(child: AppIcon(AppIcons.sliders, size: 26)),
-            ),
           ),
         ],
       ),
@@ -135,15 +130,15 @@ class _Step extends StatelessWidget {
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 30),
-          child: Text('$number', style: AppText.numeral),
+          child: DecoratedBox(
+            decoration: AppLook.of(context).stepNumber,
+            child: AppText('$number', TextRole.stepNumber),
+          ),
         ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(title, style: AppText.rowTitle),
-              child,
-            ],
+            children: [AppText(title, TextRole.rowTitle), child],
           ),
         ),
         ?trailing,
@@ -209,33 +204,25 @@ class _SwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isDark ? AppColors.paper : AppColors.ink;
+    final colors = AppLook.of(context).colors;
+    final color = isDark ? colors.paper : colors.ink;
     return MergeSemantics(
-      child: Container(
+      child: Surface(
+        kind: SurfaceKind.plate,
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.ink : AppColors.quietTile,
-          borderRadius: BorderRadius.circular(13),
-        ),
+        color: isDark ? colors.runPlate : colors.onPlate,
+        radius: 13,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               name,
-              style: AppText.hero.copyWith(fontSize: 26, color: color),
+              TextRole.switchName,
+              color: isDark ? colors.runName : color,
             ),
             const SizedBox(height: 4),
-            Text(
-              title,
-              style: AppText.body.copyWith(
-                fontWeight: FontWeight.w700,
-                color: color,
-              ),
-            ),
-            Text(
-              hint,
-              style: AppText.body.copyWith(fontSize: 14, color: color),
-            ),
+            AppText(title, TextRole.strong, color: color),
+            AppText(hint, TextRole.tiny, color: color),
           ],
         ),
       ),

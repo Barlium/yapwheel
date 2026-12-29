@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 
+import 'app_text.dart';
+import 'look.dart';
+import 'surface.dart';
 import 'tappable.dart';
-import 'theme.dart';
 import 'tokens.dart';
 
 enum ButtonLook { main, outline, dark }
@@ -26,38 +28,41 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = isSmall ? 13.0 : AppRadii.largeButton;
-    final style = AppText.button.copyWith(
-      fontSize: isSmall ? 16 : null,
-      color: look == ButtonLook.dark ? AppColors.paper : null,
-    );
+    final colors = AppLook.of(context).colors;
     return Tappable(
       label: label,
       onTap: onTap,
       borderRadius: radius,
       child: Opacity(
         opacity: onTap == null ? .45 : 1,
-        child: Container(
+        child: Surface(
+          kind: look == ButtonLook.outline
+              ? SurfaceKind.outline
+              : SurfaceKind.button,
           constraints: BoxConstraints(
             minHeight: isSmall ? AppSizes.touch : AppSizes.button,
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: switch (look) {
-              ButtonLook.main => AppColors.amber,
-              ButtonLook.outline => null,
-              ButtonLook.dark => AppColors.ink,
-            },
-            border: look == ButtonLook.outline
-                ? Border.all(color: AppColors.ink, width: 2)
-                : null,
-            borderRadius: BorderRadius.circular(radius),
-          ),
+          color: switch (look) {
+            ButtonLook.main => colors.amber,
+            ButtonLook.outline => colors.outlineFill,
+            ButtonLook.dark => colors.darkButton,
+          },
+          border: look == ButtonLook.outline
+              ? BorderSide(color: colors.ink, width: 2)
+              : null,
+          radius: radius,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon case final icon?) ...[icon, const SizedBox(width: 10)],
               Flexible(
-                child: Text(label, textAlign: TextAlign.center, style: style),
+                child: AppText(
+                  label,
+                  isSmall ? TextRole.smallButton : TextRole.button,
+                  align: TextAlign.center,
+                  color: look == ButtonLook.dark ? colors.onDarkButton : null,
+                ),
               ),
             ],
           ),
@@ -93,13 +98,10 @@ class AppLink extends StatelessWidget {
       child: Center(
         widthFactor: 1,
         heightFactor: 1,
-        child: Text(
+        child: AppText(
           label,
-          textAlign: TextAlign.center,
-          style: AppText.body.copyWith(
-            fontWeight: isStrong ? FontWeight.w700 : FontWeight.w600,
-            decoration: TextDecoration.underline,
-          ),
+          isStrong ? TextRole.link : TextRole.quietLink,
+          align: TextAlign.center,
         ),
       ),
     ),

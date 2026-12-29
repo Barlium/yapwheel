@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../data/app_settings.dart';
 import '../../session/robot_session.dart';
-import '../../ui/theme.dart';
-import '../../ui/tokens.dart';
+import '../../ui/app_text.dart';
+import '../../ui/look.dart';
 import 'cockpit_keys.dart';
 import 'cockpit_landscape.dart';
 import 'cockpit_parts.dart';
@@ -95,10 +95,11 @@ class _CockpitScreenState extends State<CockpitScreen>
     return Focus(
       autofocus: true,
       onKeyEvent: (_, event) => _keys.handle(event),
-      child: ColoredBox(
-        color: AppColors.ink,
+      child: DecoratedBox(
+        decoration: AppLook.of(context)
+            .cockpit(isPlain: AppLook.isPlain(context)),
         child: DefaultTextStyle(
-          style: AppText.overlay,
+          style: AppText.styleOf(context, TextRole.overlay),
           child: ListenableBuilder(
             listenable: Listenable.merge([session, session.settings]),
             builder: (context, _) {

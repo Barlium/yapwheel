@@ -5,8 +5,10 @@ import '../../core/control/link_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../../session/message_board.dart';
 import '../../session/robot_session.dart';
+import '../../ui/app_text.dart';
+import '../../ui/look.dart';
+import '../../ui/surface.dart';
 import '../../ui/tappable.dart';
-import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 
 /// One line above the controls: messages first, then the camera (F-12).
@@ -25,21 +27,20 @@ class CockpitNotice extends StatelessWidget {
     builder: (context, _) {
       final (text, warning) = _current(AppLocalizations.of(context));
       if (text == null) return const SizedBox.shrink();
+      final colors = AppLook.of(context).colors;
       return Semantics(
         liveRegion: true,
-        child: Container(
+        child: Surface(
+          kind: SurfaceKind.notice,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-          decoration: BoxDecoration(
-            color: warning ? AppColors.amber : AppColors.paper,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
+          color: warning ? colors.amber : colors.plate,
+          radius: 10,
+          child: AppText(
             text,
-            textAlign: TextAlign.center,
+            TextRole.message,
+            align: TextAlign.center,
             maxLines: 3,
-            style: AppText.overlay.copyWith(color: AppColors.ink),
-            textScaler: MediaQuery.textScalerOf(context)
-                .clamp(maxScaleFactor: 1.6),
+            scaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.6),
           ),
         ),
       );
@@ -87,14 +88,14 @@ class SignalLostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
+    final colors = AppLook.of(context).colors;
     final reconnecting = session.link.phase != LinkPhase.locked;
-    return Container(
+    return Surface(
+      kind: SurfaceKind.dialog,
       constraints: const BoxConstraints(maxWidth: 340),
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.circular(AppRadii.largeButton),
-      ),
+      color: colors.plate,
+      radius: AppRadii.largeButton,
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -102,33 +103,30 @@ class SignalLostCard extends StatelessWidget {
           children: [
             Semantics(
               liveRegion: true,
-              child: Text(
-                texts.lostTitle,
-                style: AppText.title.copyWith(fontSize: 27, height: 1.1),
-              ),
+              child: AppText(texts.lostTitle, TextRole.noticeTitle),
             ),
             const SizedBox(height: 8),
-            Text(
+            AppText(
               reconnecting ? texts.reconnecting : texts.lostText,
-              style: AppText.body.copyWith(fontSize: 15),
+              TextRole.bodySmall,
             ),
             const SizedBox(height: 16),
             Tappable(
               label: texts.disconnect,
               onTap: session.disconnect,
               borderRadius: 12,
-              child: Container(
+              child: Surface(
+                kind: SurfaceKind.button,
                 constraints: const BoxConstraints(minHeight: AppSizes.touch),
                 alignment: Alignment.center,
                 padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.ink,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
+                color: colors.darkButton,
+                radius: 12,
+                child: AppText(
                   texts.disconnect,
-                  textAlign: TextAlign.center,
-                  style: AppText.overlay.copyWith(fontSize: 16),
+                  TextRole.overlayButton,
+                  align: TextAlign.center,
+                  color: colors.onDarkButton,
                 ),
               ),
             ),

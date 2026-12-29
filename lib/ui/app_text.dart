@@ -1,0 +1,58 @@
+import 'package:flutter/widgets.dart';
+
+import 'look.dart';
+import 'text_role.dart';
+
+export 'text_role.dart' show TextRole;
+
+/// A text in the style that the look has for its [role].
+class AppText extends StatelessWidget {
+  const AppText(
+    this.text,
+    this.role, {
+    super.key,
+    this.color,
+    this.align,
+    this.maxLines,
+    this.scaler,
+  });
+
+  final String text;
+  final TextRole role;
+  final Color? color;
+  final TextAlign? align;
+  final int? maxLines;
+  final TextScaler? scaler;
+
+  static const _degree = 3.141592653589793 / 180;
+
+  /// The style with [color], for widgets that need a plain [TextStyle].
+  static TextStyle styleOf(BuildContext context, TextRole role) =>
+      _styled(AppLook.of(context).text(role), null);
+
+  static TextStyle _styled(RoleStyle role, Color? color) {
+    final style = role.style.copyWith(color: color);
+    return style.color!.computeLuminance() > .4
+        ? style.copyWith(shadows: role.outline)
+        : style;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final role = AppLook.of(context).text(this.role);
+    final shown = Text(
+      role.isCapitals ? text.toUpperCase() : text,
+      semanticsLabel: role.isCapitals ? text : null,
+      style: _styled(role, color),
+      textAlign: align ?? role.align,
+      maxLines: maxLines,
+      textScaler: scaler,
+    );
+    if (role.tilt == 0 || AppLook.isPlain(context)) return shown;
+    return Transform.rotate(
+      angle: role.tilt * _degree,
+      alignment: align == null ? Alignment.centerLeft : Alignment.center,
+      child: shown,
+    );
+  }
+}

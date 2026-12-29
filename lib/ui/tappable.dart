@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'look.dart';
+import 'surface.dart';
 import 'tokens.dart';
 
 /// Base of all buttons: touch, keyboard, screen reader and a pressed look.
@@ -38,6 +40,10 @@ class _TappableState extends State<Tappable> {
   @override
   Widget build(BuildContext context) {
     final onTap = widget.onTap;
+    final look = AppLook.of(context);
+    final isPale =
+        _pressed &&
+        (look.pressShift == 0 || MediaQuery.disableAnimationsOf(context));
     return Semantics(
       container: true,
       button: !widget.isLink,
@@ -66,19 +72,24 @@ class _TappableState extends State<Tappable> {
           child: AnimatedOpacity(
             duration: AppMotion.of(context, AppMotion.quick),
             curve: AppMotion.curve,
-            opacity: _pressed ? .7 : 1,
-            child: _focused ? _withFocusRing(widget.child) : widget.child,
+            opacity: isPale ? .7 : 1,
+            child: Pressed(
+              isPressed: _pressed,
+              child: _focused
+                  ? _withFocusRing(widget.child, look.colors.focus)
+                  : widget.child,
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _withFocusRing(Widget child) => DecoratedBox(
+  Widget _withFocusRing(Widget child, Color color) => DecoratedBox(
     position: DecorationPosition.foreground,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(widget.borderRadius),
-      border: Border.all(color: AppColors.amber, width: 3),
+      border: Border.all(color: color, width: 3),
     ),
     child: child,
   );

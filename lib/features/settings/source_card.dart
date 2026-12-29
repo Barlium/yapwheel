@@ -7,7 +7,7 @@ import '../../ui/app_buttons.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_dialog.dart';
 import '../../ui/app_icons.dart';
-import '../../ui/theme.dart';
+import '../../ui/app_text.dart';
 
 /// N-13: opens the source code in the browser.
 class SourceCard extends StatelessWidget {
@@ -57,7 +57,7 @@ class SourceCard extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(texts.openSource, style: AppText.label),
+            child: AppText(texts.openSource, TextRole.label),
           ),
           AppButton(
             label: texts.sourceCode,

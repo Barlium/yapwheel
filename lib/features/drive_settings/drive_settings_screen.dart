@@ -7,8 +7,8 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_page.dart';
 import '../../ui/app_rows.dart';
+import '../../ui/app_text.dart';
 import '../../ui/slider_row.dart';
-import '../../ui/theme.dart';
 
 /// Driving and talking.
 class DriveSettingsScreen extends StatelessWidget {
@@ -84,7 +84,7 @@ class DriveSettingsScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        Text(texts.controlMode, style: AppText.label),
+        AppText(texts.controlMode, TextRole.label),
         ChoiceBar(
           values: ControlMode.values,
           selected: values.controlMode(

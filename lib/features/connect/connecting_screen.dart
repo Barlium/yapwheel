@@ -6,7 +6,7 @@ import '../../session/robot_session.dart';
 import '../../ui/app_buttons.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_page.dart';
-import '../../ui/theme.dart';
+import '../../ui/app_text.dart';
 import 'progress_step.dart';
 
 /// The real progress of a connection, step by step.
@@ -68,9 +68,9 @@ class ConnectingScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Semantics(
             liveRegion: true,
-            child: Text(
+            child: AppText(
               link.isSlow ? texts.connectingSlow : texts.connectingHint,
-              style: link.isSlow ? AppText.body : AppText.hint,
+              link.isSlow ? TextRole.body : TextRole.hint,
             ),
           ),
         ),

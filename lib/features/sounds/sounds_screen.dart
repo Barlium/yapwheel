@@ -8,9 +8,9 @@ import '../../ui/app_buttons.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_icons.dart';
 import '../../ui/app_page.dart';
+import '../../ui/app_text.dart';
 import '../../ui/microphone_question.dart';
 import '../../ui/slider_row.dart';
-import '../../ui/theme.dart';
 import 'sound_row.dart';
 
 /// N-05: the user's own sounds.
@@ -142,7 +142,7 @@ class _Hint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 4),
-    child: Text(text, style: AppText.hint),
+    child: AppText(text, TextRole.hint),
   );
 }
 
@@ -154,11 +154,6 @@ class _Notice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
-    child: AppCard.notice(
-      child: Text(
-        text,
-        style: AppText.body.copyWith(fontWeight: FontWeight.w600),
-      ),
-    ),
+    child: AppCard.notice(child: AppText(text, TextRole.notice)),
   );
 }

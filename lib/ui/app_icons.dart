@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'look.dart';
 import 'svg_path.dart';
 
 /// Line icons of the design, drawn on a 24 x 24 grid.
@@ -53,22 +54,37 @@ class AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final look = AppLook.of(context);
     final color = this.color ?? DefaultTextStyle.of(context).style.color!;
     return CustomPaint(
       size: Size.square(size),
-      painter: _IconPainter(path, color, strokeWidth),
+      painter: _IconPainter(
+        path,
+        color,
+        strokeWidth + look.iconExtraStroke,
+        look.iconCap,
+        look.iconJoin,
+      ),
     );
   }
 }
 
 class _IconPainter extends CustomPainter {
-  const _IconPainter(this.path, this.color, this.strokeWidth);
+  const _IconPainter(
+    this.path,
+    this.color,
+    this.strokeWidth,
+    this.cap,
+    this.join,
+  );
 
   static final _parsed = <String, Path>{};
 
   final String path;
   final Color color;
   final double strokeWidth;
+  final StrokeCap cap;
+  final StrokeJoin join;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -79,12 +95,16 @@ class _IconPainter extends CustomPainter {
         ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
+        ..strokeCap = cap
+        ..strokeJoin = join,
     );
   }
 
   @override
   bool shouldRepaint(_IconPainter old) =>
-      old.path != path || old.color != color || old.strokeWidth != strokeWidth;
+      old.path != path ||
+      old.color != color ||
+      old.strokeWidth != strokeWidth ||
+      old.cap != cap ||
+      old.join != join;
 }

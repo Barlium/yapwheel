@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/app_localizations.dart';
 import 'app_buttons.dart';
-import 'theme.dart';
+import 'app_text.dart';
+import 'look.dart';
+import 'surface.dart';
 import 'tokens.dart';
 
 /// Short question or explanation. Completes with true when confirmed.
@@ -72,15 +74,14 @@ class AppDialogFrame extends StatelessWidget {
           namesRoute: true,
           explicitChildNodes: true,
           label: title,
-          child: Container(
+          child: Surface(
+            kind: SurfaceKind.dialog,
             constraints: const BoxConstraints(maxWidth: 400),
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: AppColors.card,
-              borderRadius: BorderRadius.circular(AppRadii.card),
-            ),
+            color: AppLook.of(context).colors.card,
+            radius: AppRadii.card,
             child: DefaultTextStyle(
-              style: AppText.body,
+              style: AppText.styleOf(context, TextRole.body),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -89,7 +90,7 @@ class AppDialogFrame extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(title, style: AppText.title),
+                      child: AppText(title, TextRole.title),
                     ),
                     child,
                     const SizedBox.shrink(),

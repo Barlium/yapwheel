@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../session/robot_session.dart';
-import '../../ui/theme.dart';
+import '../../ui/app_text.dart';
+import '../../ui/look.dart';
+import '../../ui/surface.dart';
 import '../../ui/tokens.dart';
 
 /// SAFE-7. Works on touch down, not on release, and is never disabled.
@@ -23,6 +25,7 @@ class _StopButtonState extends State<StopButton> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppLook.of(context).colors;
     return Semantics(
       container: true,
       button: true,
@@ -37,21 +40,27 @@ class _StopButtonState extends State<StopButton> {
         },
         onPointerUp: (_) => _press(false),
         onPointerCancel: (_) => _press(false),
-        child: Container(
-          width: widget.size.width,
-          height: widget.size.height,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: AppColors.stop,
-            borderRadius: BorderRadius.circular(AppRadii.largeButton),
+        child: Pressed(
+          isPressed: _pressed,
+          child: Surface(
+            kind: SurfaceKind.stop,
+            width: widget.size.width,
+            height: widget.size.height,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            color: colors.stop,
+            radius: AppRadii.largeButton,
             border: _pressed
-                ? Border.all(color: AppColors.onStop, width: 3)
+                ? BorderSide(color: colors.onStop, width: 3)
                 : null,
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(AppLocalizations.of(context).stop, style: AppText.stop),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: AppText(
+                AppLocalizations.of(context).stop,
+                TextRole.stop,
+                align: TextAlign.center,
+              ),
+            ),
           ),
         ),
       ),

@@ -5,8 +5,10 @@ import '../../l10n/app_localizations.dart';
 import '../../session/robot_session.dart';
 import '../../ui/app_icons.dart';
 import '../../ui/app_slider.dart';
+import '../../ui/app_text.dart';
+import '../../ui/look.dart';
+import '../../ui/surface.dart';
 import '../../ui/tappable.dart';
-import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 
 /// F-09: speed from 1 up to the limit (N-07).
@@ -20,14 +22,15 @@ class SpeedControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final settings = session.settings.value;
+    final colors = AppLook.of(context).colors;
     return Row(
       children: [
         if (showLabel) ...[
           ExcludeSemantics(
-            child: Text(
+            child: AppText(
               texts.speed,
-              style: AppText.overlay,
-              textScaler: MediaQuery.textScalerOf(context)
+              TextRole.overlay,
+              scaler: MediaQuery.textScalerOf(context)
                   .clamp(maxScaleFactor: 1.3),
             ),
           ),
@@ -39,8 +42,8 @@ class SpeedControl extends StatelessWidget {
             value: settings.strength,
             min: 1,
             max: settings.strengthLimit,
-            activeColor: AppColors.amber,
-            trackColor: const Color(0xFF5A6664),
+            activeColor: colors.amber,
+            trackColor: colors.barSliderTrack,
             onChanged: (value) =>
                 session.settings.update(settings.copyWith(strength: value)),
           ),
@@ -48,11 +51,11 @@ class SpeedControl extends StatelessWidget {
         SizedBox(
           width: 38,
           child: ExcludeSemantics(
-            child: Text(
+            child: AppText(
               '${settings.strength}',
-              textAlign: TextAlign.center,
-              style: AppText.speed,
-              textScaler: TextScaler.noScaling,
+              TextRole.speed,
+              align: TextAlign.center,
+              scaler: TextScaler.noScaling,
             ),
           ),
         ),
@@ -71,6 +74,7 @@ class ModeSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
+    final colors = AppLook.of(context).colors;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -84,21 +88,19 @@ class ModeSwitch extends StatelessWidget {
             selected: value == mode,
             borderRadius: AppRadii.small,
             onTap: () => onPick(value),
-            child: AnimatedContainer(
+            child: Surface(
+              kind: SurfaceKind.segment,
               duration: AppMotion.of(context, AppMotion.quick),
-              curve: AppMotion.curve,
               width: AppSizes.touch,
               height: AppSizes.touch,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: value == mode
-                    ? AppColors.paper
-                    : AppColors.paper.withValues(alpha: 0),
-                borderRadius: BorderRadius.circular(AppRadii.small),
-              ),
+              color: value == mode
+                  ? colors.modeOn
+                  : colors.modeOn.withValues(alpha: 0),
+              radius: AppRadii.small,
               child: AppIcon(
                 icon,
-                color: value == mode ? AppColors.ink : AppColors.paper,
+                color: value == mode ? colors.ink : colors.paper,
               ),
             ),
           ),

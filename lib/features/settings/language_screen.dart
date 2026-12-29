@@ -6,8 +6,8 @@ import '../../l10n/app_localizations.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_icons.dart';
 import '../../ui/app_page.dart';
+import '../../ui/app_text.dart';
 import '../../ui/tappable.dart';
-import '../../ui/theme.dart';
 
 String languageName(LanguageChoice choice, AppLocalizations texts) =>
     switch (choice) {
@@ -58,7 +58,7 @@ class LanguageScreen extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 52),
       child: Row(
         children: [
-          Expanded(child: Text(name, style: AppText.label)),
+          Expanded(child: AppText(name, TextRole.label)),
           if (isSelected) const AppIcon(AppIcons.check, size: 22),
         ],
       ),

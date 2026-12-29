@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'app_slider.dart';
-import 'theme.dart';
+import 'app_text.dart';
 
 /// Label and value above a slider, with an optional explanation.
 class SliderRow extends StatelessWidget {
@@ -28,7 +28,6 @@ class SliderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bold = AppText.body.copyWith(fontWeight: FontWeight.w700);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -37,15 +36,12 @@ class SliderRow extends StatelessWidget {
           child: Row(
             spacing: 12,
             children: [
-              Expanded(child: Text(label, style: bold)),
-              Text(
-                format(value),
-                style: bold.copyWith(fontFeatures: AppText.tabular),
-              ),
+              Expanded(child: AppText(label, TextRole.strong)),
+              AppText(format(value), TextRole.strongNumber),
             ],
           ),
         ),
-        if (hint case final hint?) Text(hint, style: AppText.hint),
+        if (hint case final hint?) AppText(hint, TextRole.hint),
         AppSlider(
           label: label,
           value: value,

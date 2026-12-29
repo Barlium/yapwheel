@@ -4,8 +4,9 @@ import '../../core/control/link_state.dart';
 import '../../core/protocol/protocol_constants.dart';
 import '../../l10n/app_localizations.dart';
 import '../../session/robot_session.dart';
-import '../../ui/theme.dart';
-import '../../ui/tokens.dart';
+import '../../ui/app_text.dart';
+import '../../ui/look.dart';
+import '../../ui/palette.dart';
 
 /// Dot and word: connected, practice or no signal.
 class ConnectionLabel extends StatelessWidget {
@@ -16,6 +17,7 @@ class ConnectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
+    final look = AppLook.of(context);
     final ready = session.link.phase == LinkPhase.ready;
     final text = !ready
         ? texts.statusLost
@@ -30,13 +32,12 @@ class ConnectionLabel extends StatelessWidget {
           Container(
             width: 10,
             height: 10,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: ready ? AppColors.ok : AppColors.amber,
+            decoration: look.statusDot(
+              ready ? look.colors.ok : look.colors.amber,
             ),
           ),
           const SizedBox(width: 9),
-          Text(text, style: AppText.overlay),
+          AppText(text, TextRole.overlay),
         ],
       ),
     );
@@ -57,6 +58,7 @@ class TelemetryLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
+    final colors = AppLook.of(context).colors;
     return ListenableBuilder(
       listenable: session.telemetry,
       builder: (context, _) {
@@ -77,7 +79,7 @@ class TelemetryLabel extends StatelessWidget {
                   ? texts.batteryUnknown
                   : texts.batterySemantics(percent: battery),
               text: asWords ? '${texts.battery} $batteryText' : batteryText,
-              drawing: asWords ? null : _BatteryPainter(battery ?? 0),
+              drawing: asWords ? null : _BatteryPainter(battery ?? 0, colors),
               drawingSize: const Size(28, 15),
             ),
             const SizedBox(width: 14),
@@ -86,7 +88,7 @@ class TelemetryLabel extends StatelessWidget {
                   ? texts.wifiUnknown
                   : texts.wifiSemantics(wifi: wifi),
               text: asWords ? '${texts.wifi} $wifiText' : wifiText,
-              drawing: asWords ? null : _WifiPainter(wifi ?? 0),
+              drawing: asWords ? null : _WifiPainter(wifi ?? 0, colors.paper),
               drawingSize: const Size(25, 15),
             ),
           ],
@@ -121,42 +123,48 @@ class _Reading extends StatelessWidget {
           CustomPaint(size: drawingSize, painter: drawing),
           const SizedBox(width: 7),
         ],
-        Text(text, style: AppText.overlay),
+        AppText(text, TextRole.overlay),
       ],
     ),
   );
 }
 
 class _BatteryPainter extends CustomPainter {
-  const _BatteryPainter(this.percent);
+  const _BatteryPainter(this.percent, this.colors);
 
   final int percent;
+  final AppPalette colors;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final fill = Paint()..color = AppColors.paper;
+    final fill = Paint()..color = colors.paper;
     RRect box(double x, double y, double w, double h, double r) =>
         RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r));
     canvas
       ..drawRRect(
         box(1, 1, 23, 13, 3),
         Paint()
-          ..color = AppColors.paper
+          ..color = colors.paper
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.8,
       )
       ..drawRRect(box(25.5, 4.5, 2.5, 6, 1), fill)
-      ..drawRRect(box(3.5, 3.5, 18 * percent / 100, 8, 1), fill);
+      ..drawRRect(
+        box(3.5, 3.5, 18 * percent / 100, 8, 1),
+        Paint()..color = colors.batteryFill,
+      );
   }
 
   @override
-  bool shouldRepaint(_BatteryPainter old) => old.percent != percent;
+  bool shouldRepaint(_BatteryPainter old) =>
+      old.percent != percent || old.colors != colors;
 }
 
 class _WifiPainter extends CustomPainter {
-  const _WifiPainter(this.strength);
+  const _WifiPainter(this.strength, this.color);
 
   final int strength;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -164,14 +172,12 @@ class _WifiPainter extends CustomPainter {
     for (final (index, height) in heights.indexed) {
       canvas.drawRect(
         Rect.fromLTWH(index * 4.4, size.height - height, 3, height),
-        Paint()
-          ..color = AppColors.paper.withValues(
-            alpha: index < strength ? 1 : .35,
-          ),
+        Paint()..color = color.withValues(alpha: index < strength ? 1 : .35),
       );
     }
   }
 
   @override
-  bool shouldRepaint(_WifiPainter old) => old.strength != strength;
+  bool shouldRepaint(_WifiPainter old) =>
+      old.strength != strength || old.color != color;
 }

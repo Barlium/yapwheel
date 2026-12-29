@@ -7,7 +7,7 @@ import '../../session/robot_session.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_page.dart';
 import '../../ui/app_rows.dart';
-import '../../ui/theme.dart';
+import '../../ui/app_text.dart';
 import 'address_card.dart';
 import 'language_screen.dart';
 import 'source_card.dart';
@@ -75,10 +75,10 @@ class SettingsScreen extends StatelessWidget {
               ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
+              child: AppText(
                 texts.unofficial,
-                textAlign: TextAlign.center,
-                style: AppText.hint,
+                TextRole.hint,
+                align: TextAlign.center,
               ),
             ),
           ],

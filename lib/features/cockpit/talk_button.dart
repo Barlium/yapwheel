@@ -6,9 +6,9 @@ import '../../core/ports/permission_gate.dart';
 import '../../l10n/app_localizations.dart';
 import '../../session/robot_session.dart';
 import '../../ui/app_icons.dart';
+import '../../ui/app_text.dart';
+import '../../ui/look.dart';
 import '../../ui/microphone_question.dart';
-import '../../ui/theme.dart';
-import '../../ui/tokens.dart';
 
 /// Starts talking, or asks for the microphone first.
 Future<void> talkOrAsk(BuildContext context, RobotSession session) async {
@@ -30,11 +30,15 @@ class TalkButton extends StatefulWidget {
     super.key,
     required this.session,
     required this.size,
+    required this.room,
     required this.enabled,
   });
 
   final RobotSession session;
   final double size;
+
+  /// Free space up to the stop button.
+  final double room;
   final bool enabled;
 
   @override
@@ -42,9 +46,6 @@ class TalkButton extends StatefulWidget {
 }
 
 class _TalkButtonState extends State<TalkButton> {
-  static const _smallestRing = 4.0;
-  static const _ringGrowth = 10.0;
-
   int? _pointer;
 
   void _down(PointerDownEvent event) {
@@ -79,6 +80,7 @@ class _TalkButtonState extends State<TalkButton> {
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final audio = widget.session.audio;
+    final look = AppLook.of(context);
     return ListenableBuilder(
       listenable: audio,
       builder: (context, child) => Semantics(
@@ -101,17 +103,11 @@ class _TalkButtonState extends State<TalkButton> {
               width: widget.size,
               height: widget.size,
               padding: EdgeInsets.all(widget.size * .12),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: audio.isTalking ? AppColors.amber : AppColors.paper,
-                boxShadow: [
-                  if (audio.isTalking)
-                    BoxShadow(
-                      color: AppColors.amber.withValues(alpha: .45),
-                      spreadRadius:
-                          _smallestRing + _ringGrowth * audio.controller.level,
-                    ),
-                ],
+              decoration: look.talk(
+                color: audio.isTalking ? look.colors.talkOn : look.colors.paper,
+                isTalking: audio.isTalking,
+                level: audio.controller.level,
+                room: widget.room,
               ),
               child: child,
             ),
@@ -124,14 +120,8 @@ class _TalkButtonState extends State<TalkButton> {
           mainAxisSize: MainAxisSize.min,
           spacing: 4,
           children: [
-            const AppIcon(AppIcons.microphone, size: 30, color: AppColors.ink),
-            Text(
-              texts.talk,
-              style: AppText.overlay.copyWith(
-                color: AppColors.ink,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            AppIcon(AppIcons.microphone, size: 30, color: look.colors.ink),
+            AppText(texts.talk, TextRole.talk),
           ],
         ),
       ),

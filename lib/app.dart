@@ -17,7 +17,8 @@ import 'features/settings/settings_screen.dart';
 import 'features/sounds/sounds_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'ui/app_dialog.dart';
-import 'ui/theme.dart';
+import 'ui/app_text.dart';
+import 'ui/look.dart';
 import 'ui/tokens.dart';
 
 const _transparent = Color(0x00000000);
@@ -68,26 +69,32 @@ class _YapwheelAppState extends State<YapwheelApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: widget.services.settings,
-    builder: (context, settings, home) => WidgetsApp(
-      color: AppColors.ink,
-      debugShowCheckedModeBanner: false,
-      // Dark icons, because all pages with visible system bars are light.
-      builder: (context, child) =>
-          AnnotatedRegion(value: _systemBars, child: child!),
-      locale: switch (settings.language) {
-        LanguageChoice.system => null,
-        final chosen => Locale(chosen.name),
-      },
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      textStyle: AppText.body,
-      pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
-          _pageRoute<T>(builder, settings),
-      home: home,
+    builder: (context, settings, home) => LookScope(
+      look: AppLook.clear,
+      child: Builder(builder: (context) => _app(context, settings, home!)),
     ),
     child: _Home(widget.services),
   );
+
+  Widget _app(BuildContext context, AppSettings settings, Widget home) =>
+      WidgetsApp(
+        color: AppLook.of(context).colors.ink,
+        debugShowCheckedModeBanner: false,
+        // Dark icons, because all pages with visible system bars are light.
+        builder: (context, child) =>
+            AnnotatedRegion(value: _systemBars, child: child!),
+        locale: switch (settings.language) {
+          LanguageChoice.system => null,
+          final chosen => Locale(chosen.name),
+        },
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        textStyle: AppText.styleOf(context, TextRole.body),
+        pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
+            _pageRoute<T>(builder, settings),
+        home: home,
+      );
 }
 
 PageRoute<T> _pageRoute<T>(WidgetBuilder builder, [RouteSettings? settings]) =>

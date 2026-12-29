@@ -4,6 +4,9 @@ import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_icons.dart';
+import '../../ui/look.dart';
+import '../../ui/palette.dart';
+import '../../ui/surface.dart';
 import '../../ui/tokens.dart';
 import 'cockpit_notices.dart';
 import 'cockpit_parts.dart';
@@ -22,19 +25,28 @@ class PortraitCockpit extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     child: LayoutBuilder(
       builder: (context, constraints) {
+        final colors = AppLook.of(context).colors;
         final size = constraints.biggest;
         final scale = min(size.width / 390, size.height / 760).clamp(.82, 1.5);
         return Column(
           children: [
             _statusRow(),
-            Expanded(child: _picture()),
+            Expanded(child: _picture(context)),
             Padding(
-              padding: EdgeInsets.fromLTRB(20, 10 * scale, 12, 10 * scale),
-              child: SpeedControl(session: parts.session),
+              padding: EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 10 * scale,
+              ),
+              child: Surface(
+                kind: SurfaceKind.bar,
+                color: colors.speedBar,
+                padding: const EdgeInsets.only(left: 10, right: 2),
+                child: SpeedControl(session: parts.session),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _controls(size, scale),
+              child: _controls(colors, size, scale),
             ),
             SizedBox(height: 18 * scale),
             Padding(
@@ -75,10 +87,10 @@ class PortraitCockpit extends StatelessWidget {
     ),
   );
 
-  Widget _picture() => Stack(
+  Widget _picture(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
-      parts.camera(),
+      parts.camera(context),
       Padding(
         padding: const EdgeInsets.all(12),
         child: Align(
@@ -91,7 +103,7 @@ class PortraitCockpit extends StatelessWidget {
     ],
   );
 
-  Widget _controls(Size size, double scale) {
+  Widget _controls(AppPalette colors, Size size, double scale) {
     final session = parts.session;
     final actionWidth = 116 * scale;
     final free = size.width - 40 - 12 - actionWidth;
@@ -102,7 +114,7 @@ class PortraitCockpit extends StatelessWidget {
         mode: parts.mode,
         size: pad,
         enabled: parts.isReady,
-        color: AppColors.panelSolid,
+        color: colors.panelSolid,
       ),
       const Spacer(),
       parts.actions(
@@ -118,26 +130,27 @@ class PortraitCockpit extends StatelessWidget {
 
   Widget _tiles(BuildContext context) {
     final texts = AppLocalizations.of(context);
+    final color = AppLook.of(context).colors.tileSolid;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         OverlayTile(
           label: texts.disconnect,
           icon: AppIcons.power,
-          color: AppColors.panelSolid,
+          color: color,
           onTap: parts.session.disconnect,
         ),
         OverlayTile(
           label: texts.sounds,
           icon: AppIcons.music,
-          color: AppColors.panelSolid,
+          color: color,
           onTap: parts.onOpenSounds,
         ),
-        parts.photoTile(context, color: AppColors.panelSolid),
+        parts.photoTile(context, color: color),
         OverlayTile(
           label: texts.driveSettings,
           icon: AppIcons.sliders,
-          color: AppColors.panelSolid,
+          color: color,
           onTap: parts.onOpenDriveSettings,
         ),
       ],

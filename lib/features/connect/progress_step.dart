@@ -2,8 +2,9 @@ import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_icons.dart';
-import '../../ui/theme.dart';
-import '../../ui/tokens.dart';
+import '../../ui/app_text.dart';
+import '../../ui/look.dart';
+import '../../ui/palette.dart';
 
 enum StepProgress { idle, busy, done }
 
@@ -34,13 +35,16 @@ class ProgressStep extends StatelessWidget {
           child: Row(
             spacing: 14,
             children: [
-              SizedBox.square(dimension: 32, child: _mark()),
+              SizedBox.square(
+                dimension: 32,
+                child: _mark(AppLook.of(context).colors),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(title, style: AppText.rowTitle),
-                    Text(hint, style: AppText.hint),
+                    AppText(title, TextRole.rowTitle),
+                    AppText(hint, TextRole.hint),
                   ],
                 ),
               ),
@@ -51,25 +55,27 @@ class ProgressStep extends StatelessWidget {
     );
   }
 
-  Widget _mark() => switch (progress) {
+  Widget _mark(AppPalette colors) => switch (progress) {
     StepProgress.idle => DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.stepIdle, width: 3),
+        border: Border.all(color: colors.stepIdle, width: 3),
       ),
     ),
-    StepProgress.busy => const _Spinner(),
-    StepProgress.done => const DecoratedBox(
-      decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.ink),
+    StepProgress.busy => _Spinner(colors),
+    StepProgress.done => DecoratedBox(
+      decoration: BoxDecoration(shape: BoxShape.circle, color: colors.ink),
       child: Center(
-        child: AppIcon(AppIcons.check, size: 20, color: AppColors.paper),
+        child: AppIcon(AppIcons.check, size: 20, color: colors.paper),
       ),
     ),
   };
 }
 
 class _Spinner extends StatefulWidget {
-  const _Spinner();
+  const _Spinner(this.colors);
+
+  final AppPalette colors;
 
   @override
   State<_Spinner> createState() => _SpinnerState();
@@ -102,12 +108,14 @@ class _SpinnerState extends State<_Spinner>
   @override
   Widget build(BuildContext context) => RotationTransition(
     turns: _turn,
-    child: const CustomPaint(painter: _SpinnerPainter()),
+    child: CustomPaint(painter: _SpinnerPainter(widget.colors)),
   );
 }
 
 class _SpinnerPainter extends CustomPainter {
-  const _SpinnerPainter();
+  const _SpinnerPainter(this.colors);
+
+  final AppPalette colors;
 
   static const _quarter = 1.5707963267948966;
 
@@ -116,7 +124,7 @@ class _SpinnerPainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
-      ..color = AppColors.stepIdle;
+      ..color = colors.stepIdle;
     final circle = (Offset.zero & size).deflate(2);
     canvas
       ..drawOval(circle, paint)
@@ -125,10 +133,10 @@ class _SpinnerPainter extends CustomPainter {
         -_quarter * 1.5,
         _quarter,
         false,
-        paint..color = AppColors.ink,
+        paint..color = colors.ink,
       );
   }
 
   @override
-  bool shouldRepaint(_SpinnerPainter oldDelegate) => false;
+  bool shouldRepaint(_SpinnerPainter old) => old.colors != colors;
 }

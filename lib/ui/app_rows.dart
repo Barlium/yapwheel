@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 
 import 'app_icons.dart';
+import 'app_text.dart';
+import 'look.dart';
+import 'palette.dart';
+import 'surface.dart';
 import 'tappable.dart';
-import 'theme.dart';
 import 'tokens.dart';
 
 /// On or off, with an optional explanation. The whole row can be tapped.
@@ -34,9 +37,8 @@ class SwitchRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(label, style: AppText.label),
-                if (hint case final hint?)
-                  Text(hint, style: AppText.hint.copyWith(height: 1.35)),
+                AppText(label, TextRole.label),
+                if (hint case final hint?) AppText(hint, TextRole.rowHint),
               ],
             ),
           ),
@@ -53,27 +55,23 @@ class _Switch extends StatelessWidget {
   final bool value;
 
   @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: AppMotion.of(context, AppMotion.normal),
-    curve: AppMotion.curve,
-    width: 52,
-    height: 32,
-    padding: const EdgeInsets.all(4),
-    alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-    decoration: BoxDecoration(
-      color: value ? AppColors.ink : AppColors.switchOff,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: const SizedBox.square(
-      dimension: 24,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          shape: BoxShape.circle,
-        ),
+  Widget build(BuildContext context) {
+    final look = AppLook.of(context);
+    return Surface(
+      kind: SurfaceKind.toggle,
+      duration: AppMotion.of(context, AppMotion.normal),
+      width: 52,
+      height: 32,
+      padding: const EdgeInsets.all(4),
+      alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+      color: value ? look.colors.switchOn : look.colors.switchOff,
+      radius: 16,
+      child: SizedBox.square(
+        dimension: 24,
+        child: DecoratedBox(decoration: look.switchKnob),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Leads to another page.
@@ -98,11 +96,11 @@ class LinkRow extends StatelessWidget {
       child: Row(
         spacing: 8,
         children: [
-          Expanded(flex: 3, child: Text(label, style: AppText.label)),
+          Expanded(flex: 3, child: AppText(label, TextRole.label)),
           if (value case final value?)
             Expanded(
               flex: 2,
-              child: Text(value, textAlign: TextAlign.end, style: AppText.hint),
+              child: AppText(value, TextRole.hint, align: TextAlign.end),
             ),
           const AppIcon(AppIcons.forward, size: 20),
         ],
@@ -132,11 +130,12 @@ class ChoiceBar<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final stacked =
         MediaQuery.textScalerOf(context).scale(1) >= _stackFromScale;
-    final buttons = [for (final value in values) _button(value)];
+    final colors = AppLook.of(context).colors;
+    final buttons = [for (final value in values) _button(value, colors)];
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.ground,
+        color: colors.ground,
         borderRadius: BorderRadius.circular(AppRadii.button),
       ),
       child: stacked
@@ -151,28 +150,25 @@ class ChoiceBar<T> extends StatelessWidget {
     );
   }
 
-  Widget _button(T value) {
+  Widget _button(T value, AppPalette colors) {
     final isSelected = value == selected;
     return Tappable(
       label: nameOf(value),
       selected: isSelected,
       borderRadius: AppRadii.small,
       onTap: () => onPick(value),
-      child: Container(
+      child: Surface(
+        kind: SurfaceKind.segment,
         constraints: const BoxConstraints(minHeight: AppSizes.touch),
         padding: const EdgeInsets.all(8),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.ink : null,
-          borderRadius: BorderRadius.circular(AppRadii.small),
-        ),
-        child: Text(
+        color: isSelected ? colors.choiceOn : const Color(0x00000000),
+        radius: AppRadii.small,
+        child: AppText(
           nameOf(value),
-          textAlign: TextAlign.center,
-          style: AppText.body.copyWith(
-            fontWeight: FontWeight.w700,
-            color: isSelected ? AppColors.paper : AppColors.ink,
-          ),
+          TextRole.strong,
+          align: TextAlign.center,
+          color: isSelected ? colors.onChoice : colors.ink,
         ),
       ),
     );

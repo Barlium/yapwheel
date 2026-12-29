@@ -4,8 +4,8 @@ import '../../core/protocol/host_rule.dart';
 import '../../data/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../ui/app_card.dart';
+import '../../ui/app_text.dart';
 import '../../ui/app_text_field.dart';
-import '../../ui/theme.dart';
 
 /// F-01, F-02: saves every valid address at once and explains a wrong one.
 class AddressCard extends StatefulWidget {
@@ -59,9 +59,7 @@ class _AddressCardState extends State<AddressCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          ExcludeSemantics(
-            child: Text(texts.robotAddress, style: AppText.label),
-          ),
+          ExcludeSemantics(child: AppText(texts.robotAddress, TextRole.label)),
           AppTextField(
             label: texts.robotAddress,
             controller: _text,
@@ -73,9 +71,9 @@ class _AddressCardState extends State<AddressCard> {
               null => null,
             },
           ),
-          Text(
+          AppText(
             widget.isLocked ? texts.addressLocked : texts.robotAddressHint,
-            style: AppText.hint,
+            TextRole.hint,
           ),
         ],
       ),

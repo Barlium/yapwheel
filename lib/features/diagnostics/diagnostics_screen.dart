@@ -13,7 +13,7 @@ import '../../ui/app_buttons.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_dialog.dart';
 import '../../ui/app_page.dart';
-import '../../ui/theme.dart';
+import '../../ui/app_text.dart';
 import 'packet_card.dart';
 
 /// N-10: what really happens on the wire.
@@ -80,9 +80,9 @@ class DiagnosticsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
                 children: [
-                  Text(texts.diagMessages, style: AppText.label),
+                  AppText(texts.diagMessages, TextRole.label),
                   for (final message in now.messages)
-                    Text(message, style: AppText.mono.copyWith(fontSize: 13)),
+                    AppText(message, TextRole.monoSmall),
                 ],
               ),
             ),
@@ -168,24 +168,14 @@ class _ChannelRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(name, style: AppText.label),
-                Text(
-                  hint,
-                  style: AppText.hint.copyWith(fontFeatures: AppText.tabular),
-                ),
+                AppText(name, TextRole.label),
+                AppText(hint, TextRole.hintNumber),
               ],
             ),
           ),
           Expanded(
             flex: 2,
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: AppText.body.copyWith(
-                fontWeight: FontWeight.w700,
-                fontFeatures: AppText.tabular,
-              ),
-            ),
+            child: AppText(value, TextRole.strongNumber, align: TextAlign.end),
           ),
         ],
       ),

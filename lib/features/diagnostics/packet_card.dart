@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../session/diagnostics.dart';
 import '../../ui/app_card.dart';
-import '../../ui/theme.dart';
+import '../../ui/app_text.dart';
 
 /// The bytes of one packet in two lines, with their meaning below.
 class PacketCard extends StatelessWidget {
@@ -28,20 +28,20 @@ class PacketCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 6,
         children: [
-          Text(title, style: AppText.label),
+          AppText(title, TextRole.label),
           if (bytes == null)
-            Text(AppLocalizations.of(context).diagNoPacket, style: AppText.hint)
+            AppText(AppLocalizations.of(context).diagNoPacket, TextRole.hint)
           else
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(
+              child: AppText(
                 '${Diagnostics.hex(bytes.sublist(0, bytes.length ~/ 2))}\n'
                 '${Diagnostics.hex(bytes.sublist(bytes.length ~/ 2))}',
-                style: AppText.mono,
+                TextRole.mono,
               ),
             ),
-          if (meaning case final meaning?) Text(meaning, style: AppText.hint),
+          if (meaning case final meaning?) AppText(meaning, TextRole.hint),
         ],
       ),
     );

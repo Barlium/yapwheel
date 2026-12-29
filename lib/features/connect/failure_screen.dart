@@ -7,7 +7,7 @@ import '../../session/robot_session.dart';
 import '../../ui/app_buttons.dart';
 import '../../ui/app_card.dart';
 import '../../ui/app_page.dart';
-import '../../ui/theme.dart';
+import '../../ui/app_text.dart';
 import 'wifi_settings.dart';
 
 /// What the user can check when there is no connection.
@@ -66,11 +66,11 @@ class FailureScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
           child: Semantics(
             liveRegion: true,
-            child: Text(
+            child: AppText(
               link.wasConnected
                   ? texts.failureLost(host: host)
                   : texts.failureText(host: host),
-              style: AppText.lead,
+              TextRole.lead,
             ),
           ),
         ),
@@ -114,8 +114,8 @@ class _HelpRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 2,
           children: [
-            Text(title, style: AppText.rowTitle),
-            Text(text, style: AppText.hint),
+            AppText(title, TextRole.rowTitle),
+            AppText(text, TextRole.hint),
           ],
         ),
       ),

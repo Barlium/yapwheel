@@ -5,7 +5,7 @@ import '../../data/app_settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../../session/robot_session.dart';
 import '../../ui/app_icons.dart';
-import '../../ui/tokens.dart';
+import '../../ui/look.dart';
 import 'camera_view.dart';
 import 'overlay_tile.dart';
 import 'stop_button.dart';
@@ -39,12 +39,12 @@ class CockpitParts {
     spacing: gap,
     children: [
       StopButton(session: session, size: Size(width, stopHeight)),
-      TalkButton(session: session, size: width, enabled: isReady),
+      TalkButton(session: session, size: width, room: gap, enabled: isReady),
     ],
   );
 
   /// Off as long as there is no picture.
-  Widget photoTile(BuildContext context, {Color color = AppColors.overlay}) =>
+  Widget photoTile(BuildContext context, {Color? color}) =>
       ValueListenableBuilder(
         valueListenable: session.camera.image,
         builder: (context, image, _) => OverlayTile(
@@ -55,15 +55,19 @@ class CockpitParts {
         ),
       );
 
-  Widget camera() => ListenableBuilder(
-    listenable: session.telemetry,
-    builder: (context, _) => CameraView(
-      session: session,
-      look: !isReady
-          ? CameraLook.lost
-          : session.camera.frozenFor != null
-          ? CameraLook.frozen
-          : CameraLook.live,
+  Widget camera(BuildContext context) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: AppLook.of(context).pictureFrame,
+    child: ListenableBuilder(
+      listenable: session.telemetry,
+      builder: (context, _) => CameraView(
+        session: session,
+        look: !isReady
+            ? CameraLook.lost
+            : session.camera.frozenFor != null
+            ? CameraLook.frozen
+            : CameraLook.live,
+      ),
     ),
   );
 }

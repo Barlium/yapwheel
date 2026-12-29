@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../ui/app_card.dart';
 import '../../ui/app_page.dart';
-import '../../ui/theme.dart';
+import '../../ui/app_text.dart';
 
 /// A long text. Lines that start with `# ` are headings.
 class TextScreen extends StatelessWidget {
@@ -35,11 +35,11 @@ class TextScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 8),
                     child: Semantics(
                       header: true,
-                      child: Text(line.substring(2), style: AppText.label),
+                      child: AppText(line.substring(2), TextRole.label),
                     ),
                   )
                 else if (line.trim().isNotEmpty)
-                  Text(line, style: AppText.body.copyWith(fontSize: 15)),
+                  AppText(line, TextRole.bodySmall),
             ],
           ),
         ),

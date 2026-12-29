@@ -22,8 +22,8 @@ import 'package:yapwheel/l10n/app_localizations.dart';
 import 'package:yapwheel/platform/io/system_time.dart';
 import 'package:yapwheel/session/robot_session.dart';
 import 'package:yapwheel/session/session_ports.dart';
-import 'package:yapwheel/ui/theme.dart';
-import 'package:yapwheel/ui/tokens.dart';
+import 'package:yapwheel/ui/app_text.dart';
+import 'package:yapwheel/ui/look.dart';
 
 import 'fake_mic.dart';
 import 'fake_platform.dart';
@@ -66,6 +66,7 @@ class AppRig {
     List<Uint8List> frames = const [],
     this.asksForLocalNetwork = false,
     this.connectRetryWindow = Duration.zero,
+    this.look = AppLook.clear,
     Uri? repository,
   }) {
     clock = WidgetClock(tester);
@@ -85,6 +86,7 @@ class AppRig {
   }
 
   final WidgetTester tester;
+  final AppLook look;
   final bool asksForLocalNetwork;
   final Duration connectRetryWindow;
   final scheduler = const SystemScheduler();
@@ -149,34 +151,49 @@ class AppRig {
   }) async {
     setScreen(size);
     await tester.pumpWidget(
-      WidgetsApp(
-        color: AppColors.ink,
-        debugShowCheckedModeBanner: false,
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        textStyle: AppText.body,
-        pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
-            PageRouteBuilder<T>(
-              settings: settings,
-              pageBuilder: (context, _, _) => builder(context),
-            ),
-        home: Builder(
-          builder: (context) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              padding: padding,
-              viewPadding: padding,
-              textScaler: TextScaler.linear(textScale),
-              accessibleNavigation: screenReader,
-              disableAnimations: true,
-            ),
-            child: KeyedSubtree(key: appRigScreen, child: child),
-          ),
+      LookScope(
+        look: look,
+        child: Builder(
+          builder: (context) =>
+              _app(context, child, padding, textScale, locale, screenReader),
         ),
       ),
     );
     await tester.pump();
   }
+
+  Widget _app(
+    BuildContext context,
+    Widget child,
+    EdgeInsets padding,
+    double textScale,
+    Locale locale,
+    bool screenReader,
+  ) => WidgetsApp(
+    color: look.colors.ink,
+    debugShowCheckedModeBanner: false,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    textStyle: AppText.styleOf(context, TextRole.body),
+    pageRouteBuilder: <T>(RouteSettings settings, WidgetBuilder builder) =>
+        PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+        ),
+    home: Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          padding: padding,
+          viewPadding: padding,
+          textScaler: TextScaler.linear(textScale),
+          accessibleNavigation: screenReader,
+          disableAnimations: true,
+        ),
+        child: KeyedSubtree(key: appRigScreen, child: child),
+      ),
+    ),
+  );
 
   /// Starts the whole app, like on the phone.
   Future<void> showApp({

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'look.dart';
 import 'tokens.dart';
 
 /// Slider for whole numbers.
@@ -13,8 +14,8 @@ class AppSlider extends StatelessWidget {
     required this.onChanged,
     this.step = 1,
     this.format,
-    this.activeColor = AppColors.ink,
-    this.trackColor = AppColors.line,
+    this.activeColor,
+    this.trackColor,
   });
 
   final String label;
@@ -26,8 +27,10 @@ class AppSlider extends StatelessWidget {
 
   /// How a screen reader says a value.
   final String Function(int value)? format;
-  final Color activeColor;
-  final Color trackColor;
+
+  /// From the look when missing.
+  final Color? activeColor;
+  final Color? trackColor;
 
   static const _knob = 16.0;
 
@@ -43,6 +46,7 @@ class AppSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppLook.of(context).colors;
     String say(int number) =>
         format?.call(number.clamp(min, max)) ?? '${number.clamp(min, max)}';
     return Semantics(
@@ -67,8 +71,9 @@ class AppSlider extends StatelessWidget {
               size: Size(width, AppSizes.touch),
               painter: _SliderPainter(
                 share: max == min ? 0 : (value - min) / (max - min),
-                active: activeColor,
-                track: trackColor,
+                active: activeColor ?? colors.slider,
+                track: trackColor ?? colors.sliderTrack,
+                line: colors.sliderLine,
               ),
             ),
           );
@@ -83,21 +88,33 @@ class _SliderPainter extends CustomPainter {
     required this.share,
     required this.active,
     required this.track,
+    required this.line,
   });
 
   final double share;
   final Color active;
   final Color track;
 
+  /// Around everything.
+  final Color line;
+
   @override
   void paint(Canvas canvas, Size size) {
     const radius = AppSlider._knob / 2;
     final y = size.height / 2;
     final knob = Offset(radius + share * (size.width - 2 * radius), y);
-    void bar(double end, Color color) => canvas.drawRRect(
-      RRect.fromLTRBR(0, y - 4, end, y + 4, const Radius.circular(4)),
+    void bar(double end, Color color, [double extra = 0]) => canvas.drawRRect(
+      RRect.fromLTRBR(
+        0,
+        y - 4,
+        end,
+        y + 4,
+        const Radius.circular(4),
+      ).inflate(extra),
       Paint()..color = color,
     );
+    bar(size.width, line, 2.5);
+    canvas.drawCircle(knob, radius + 3, Paint()..color = line);
     bar(size.width, track);
     bar(knob.dx, active);
     canvas.drawCircle(knob, radius, Paint()..color = active);
@@ -105,5 +122,8 @@ class _SliderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SliderPainter old) =>
-      old.share != share || old.active != active || old.track != track;
+      old.share != share ||
+      old.active != active ||
+      old.track != track ||
+      old.line != line;
 }

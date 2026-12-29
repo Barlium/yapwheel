@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import '../../session/robot_session.dart';
-import '../../ui/tokens.dart';
+import '../../ui/look.dart';
 
 enum CameraLook { live, frozen, lost }
 
@@ -46,7 +46,7 @@ class CameraView extends StatelessWidget {
     return ExcludeSemantics(
       child: RepaintBoundary(
         child: ColoredBox(
-          color: AppColors.ink,
+          color: AppLook.of(context).colors.ink,
           child: switch (look) {
             CameraLook.live => picture,
             CameraLook.frozen => ColorFiltered(

@@ -5,8 +5,10 @@ import '../../data/sound_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../session/sound_library.dart';
 import '../../ui/app_icons.dart';
+import '../../ui/app_text.dart';
+import '../../ui/look.dart';
+import '../../ui/surface.dart';
 import '../../ui/tappable.dart';
-import '../../ui/theme.dart';
 import '../../ui/tokens.dart';
 import 'sound_dialog.dart';
 
@@ -27,6 +29,7 @@ class SoundRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
+    final look = AppLook.of(context);
     final isPlaying = library.playingId == sound.id;
     final seconds = NumberFormat(
       '0.0',
@@ -36,7 +39,9 @@ class SoundRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
         border: hasLine
-            ? const Border(top: BorderSide(color: AppColors.line))
+            ? Border(
+                top: BorderSide(color: look.colors.line, width: look.lineWidth),
+              )
             : null,
       ),
       child: Row(
@@ -53,15 +58,15 @@ class SoundRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(sound.name, style: AppText.rowTitle),
-                Text(
+                AppText(sound.name, TextRole.soundName),
+                AppText(
                   isPlaying
                       ? texts.soundRemaining(
                           seconds: (library.remaining.inMilliseconds / 1000)
                               .ceil(),
                         )
                       : texts.soundLength(length: seconds),
-                  style: AppText.hint.copyWith(fontFeatures: AppText.tabular),
+                  TextRole.hintNumber,
                 ),
               ],
             ),
@@ -92,25 +97,27 @@ class _PlayButton extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Tappable(
-    label: label,
-    onTap: onTap,
-    borderRadius: AppSizes.touch / 2,
-    child: Opacity(
-      opacity: onTap == null ? .4 : 1,
-      child: Container(
-        width: AppSizes.touch,
-        height: AppSizes.touch,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isPlaying ? AppColors.amber : AppColors.ink,
-        ),
-        child: AppIcon(
-          isPlaying ? AppIcons.pause : AppIcons.play,
-          color: isPlaying ? AppColors.ink : AppColors.paper,
+  Widget build(BuildContext context) {
+    final colors = AppLook.of(context).colors;
+    return Tappable(
+      label: label,
+      onTap: onTap,
+      borderRadius: AppSizes.touch / 2,
+      child: Opacity(
+        opacity: onTap == null ? .4 : 1,
+        child: Surface(
+          kind: SurfaceKind.play,
+          width: AppSizes.touch,
+          height: AppSizes.touch,
+          alignment: Alignment.center,
+          isRound: true,
+          color: isPlaying ? colors.amber : colors.playIdle,
+          child: AppIcon(
+            isPlaying ? AppIcons.pause : AppIcons.play,
+            color: isPlaying ? colors.ink : colors.paper,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
