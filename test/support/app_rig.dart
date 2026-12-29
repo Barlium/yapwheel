@@ -45,6 +45,10 @@ class WidgetClock implements MonotonicClock {
 /// Finds the shown screen for golden images.
 const appRigScreen = ValueKey('screen');
 
+/// Golden images of the comic look have their own names.
+String goldenFile(String name, LookChoice look) =>
+    'goldens/${look == LookChoice.clear ? '' : '${look.name}_'}$name.png';
+
 /// The four sounds of the design.
 Future<void> fillSounds(AppRig rig) async {
   for (final (name, seconds) in [

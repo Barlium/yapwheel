@@ -67,7 +67,10 @@ class AppPage extends StatelessWidget {
             children: [
               DecoratedBox(
                 decoration: look.pageHeader(screenPadding),
-                child: sideways ? top : _limited(top),
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: look.headerSpace),
+                  child: sideways ? top : _limited(top),
+                ),
               ),
               Expanded(
                 child: DecoratedBox(

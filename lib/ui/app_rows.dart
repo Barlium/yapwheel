@@ -25,6 +25,7 @@ class SwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tappable(
+    isFlat: true,
     label: hint == null ? label : '$label. $hint',
     toggled: value,
     onTap: () => onChanged(!value),
@@ -89,6 +90,7 @@ class LinkRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tappable(
+    isFlat: true,
     label: value == null ? label : '$label, $value',
     onTap: onTap,
     child: ConstrainedBox(
@@ -153,6 +155,7 @@ class ChoiceBar<T> extends StatelessWidget {
   Widget _button(T value, AppPalette colors) {
     final isSelected = value == selected;
     return Tappable(
+      isFlat: true,
       label: nameOf(value),
       selected: isSelected,
       borderRadius: AppRadii.small,

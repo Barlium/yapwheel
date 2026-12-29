@@ -25,7 +25,8 @@ class PortraitCockpit extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     child: LayoutBuilder(
       builder: (context, constraints) {
-        final colors = AppLook.of(context).colors;
+        final look = AppLook.of(context);
+        final colors = look.colors;
         final size = constraints.biggest;
         final scale = min(size.width / 390, size.height / 760).clamp(.82, 1.5);
         return Column(
@@ -33,14 +34,13 @@ class PortraitCockpit extends StatelessWidget {
             _statusRow(),
             Expanded(child: _picture(context)),
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 10 * scale,
-              ),
+              padding:
+                  look.speedBarMargin +
+                  EdgeInsets.symmetric(vertical: 10 * scale),
               child: Surface(
                 kind: SurfaceKind.bar,
                 color: colors.speedBar,
-                padding: const EdgeInsets.only(left: 10, right: 2),
+                padding: look.speedBarPadding,
                 child: SpeedControl(session: parts.session),
               ),
             ),

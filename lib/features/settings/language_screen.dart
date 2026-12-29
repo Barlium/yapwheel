@@ -51,6 +51,7 @@ class LanguageScreen extends StatelessWidget {
     required bool isSelected,
     required VoidCallback onTap,
   }) => Tappable(
+    isFlat: true,
     label: name,
     selected: isSelected,
     onTap: onTap,

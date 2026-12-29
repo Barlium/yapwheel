@@ -32,16 +32,20 @@ class AppText extends StatelessWidget {
 
   static TextStyle _styled(RoleStyle role, Color? color) {
     final style = role.style.copyWith(color: color);
-    return style.color!.computeLuminance() > .4
-        ? style.copyWith(shadows: role.outline)
-        : style;
+    // Always set: otherwise a dark text takes over the edge of the light one
+    // around it.
+    final isLight = style.color!.computeLuminance() > .4;
+    return style.copyWith(shadows: isLight ? role.outline ?? [] : []);
   }
 
   @override
   Widget build(BuildContext context) {
     final role = AppLook.of(context).text(this.role);
     final shown = Text(
-      role.isCapitals ? text.toUpperCase() : text,
+      role.isCapitals
+          // Dart leaves this letter as it is.
+          ? text.replaceAll('ß', 'ss').toUpperCase()
+          : text,
       semanticsLabel: role.isCapitals ? text : null,
       style: _styled(role, color),
       textAlign: align ?? role.align,

@@ -74,6 +74,16 @@ abstract class AppLook {
   /// Between the back button and the title.
   double get headerGap;
 
+  /// Below the header of a page.
+  double get headerSpace;
+
+  /// Column of the step numbers on the start screen.
+  double get stepWidth;
+
+  /// The row with the speed in the upright cockpit.
+  EdgeInsets get speedBarMargin;
+  EdgeInsets get speedBarPadding;
+
   /// How far a pressed surface moves. Zero makes it pale instead.
   double get pressShift;
   double get iconExtraStroke;

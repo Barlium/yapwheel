@@ -87,6 +87,7 @@ class AppLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tappable(
+    isFlat: true,
     label: label,
     onTap: onTap,
     isLink: true,

@@ -72,6 +72,7 @@ class SoundRow extends StatelessWidget {
             ),
           ),
           Tappable(
+            isFlat: true,
             label: texts.soundMore(name: sound.name),
             onTap: () => editSound(context, library, sound),
             child: const SizedBox.square(

@@ -84,6 +84,7 @@ class ModeSwitch extends StatelessWidget {
           (ControlMode.tilt, texts.modeTilt, AppIcons.tilt),
         ])
           Tappable(
+            isFlat: true,
             label: label,
             selected: value == mode,
             borderRadius: AppRadii.small,

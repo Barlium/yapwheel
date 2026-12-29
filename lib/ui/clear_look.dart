@@ -177,6 +177,18 @@ class ClearLook extends AppLook {
   double get headerGap => 4;
 
   @override
+  double get headerSpace => 0;
+
+  @override
+  double get stepWidth => 30;
+
+  @override
+  EdgeInsets get speedBarMargin => const EdgeInsets.fromLTRB(20, 0, 12, 0);
+
+  @override
+  EdgeInsets get speedBarPadding => EdgeInsets.zero;
+
+  @override
   double get pressShift => 0;
 
   @override

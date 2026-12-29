@@ -14,6 +14,7 @@ class Tappable extends StatefulWidget {
     this.selected,
     this.toggled,
     this.isLink = false,
+    this.isFlat = false,
     this.borderRadius = AppRadii.button,
   });
 
@@ -25,6 +26,9 @@ class Tappable extends StatefulWidget {
   final bool? selected;
   final bool? toggled;
   final bool isLink;
+
+  /// Nothing below looks like a button that could be pushed in.
+  final bool isFlat;
   final double borderRadius;
 
   @override
@@ -43,7 +47,9 @@ class _TappableState extends State<Tappable> {
     final look = AppLook.of(context);
     final isPale =
         _pressed &&
-        (look.pressShift == 0 || MediaQuery.disableAnimationsOf(context));
+        (widget.isFlat ||
+            look.pressShift == 0 ||
+            MediaQuery.disableAnimationsOf(context));
     return Semantics(
       container: true,
       button: !widget.isLink,
@@ -74,7 +80,7 @@ class _TappableState extends State<Tappable> {
             curve: AppMotion.curve,
             opacity: isPale ? .7 : 1,
             child: Pressed(
-              isPressed: _pressed,
+              isPressed: _pressed && !widget.isFlat,
               child: _focused
                   ? _withFocusRing(widget.child, look.colors.focus)
                   : widget.child,

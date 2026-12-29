@@ -129,7 +129,7 @@ class _Step extends StatelessWidget {
       spacing: 10,
       children: [
         ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 30),
+          constraints: BoxConstraints(minWidth: AppLook.of(context).stepWidth),
           child: DecoratedBox(
             decoration: AppLook.of(context).stepNumber,
             child: AppText('$number', TextRole.stepNumber),
