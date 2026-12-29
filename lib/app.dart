@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'composition.dart';
@@ -18,6 +19,16 @@ import 'l10n/app_localizations.dart';
 import 'ui/app_dialog.dart';
 import 'ui/theme.dart';
 import 'ui/tokens.dart';
+
+const _transparent = Color(0x00000000);
+const _systemBars = SystemUiOverlayStyle(
+  statusBarColor: _transparent,
+  statusBarIconBrightness: Brightness.dark,
+  statusBarBrightness: Brightness.light,
+  systemNavigationBarColor: _transparent,
+  systemNavigationBarIconBrightness: Brightness.dark,
+  systemNavigationBarContrastEnforced: false,
+);
 
 /// Root widget. Built on plain widgets, independent of Material and Cupertino.
 class YapwheelApp extends StatefulWidget {
@@ -60,6 +71,9 @@ class _YapwheelAppState extends State<YapwheelApp> with WidgetsBindingObserver {
     builder: (context, settings, home) => WidgetsApp(
       color: AppColors.ink,
       debugShowCheckedModeBanner: false,
+      // Dark icons, because all pages with visible system bars are light.
+      builder: (context, child) =>
+          AnnotatedRegion(value: _systemBars, child: child!),
       locale: switch (settings.language) {
         LanguageChoice.system => null,
         final chosen => Locale(chosen.name),

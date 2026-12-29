@@ -77,7 +77,7 @@ class RobotSession extends ChangeNotifier {
   bool get isPractice => control.endpoint?.isPractice ?? false;
 
   Future<void> connect({bool silent = false}) =>
-      connectTo(RobotEndpoint(host: settings.value.host), silent: silent);
+      connectTo(_ports.endpointOf(settings.value.host), silent: silent);
 
   Future<void> connectTo(RobotEndpoint endpoint, {bool silent = false}) =>
       control.connect(endpoint, silent: silent);

@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../l10n/app_localizations.dart';
@@ -51,43 +50,40 @@ class AppPage extends StatelessWidget {
       spacing: 12,
       children: actions,
     );
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: ColoredBox(
-        color: AppColors.ground,
-        child: DefaultTextStyle(
-          style: AppText.body,
-          child: SafeArea(
-            minimum: const EdgeInsets.only(bottom: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (sideways) top else _limited(top),
-                Expanded(
-                  child: sideways && actions.isNotEmpty
-                      ? Row(
-                          children: [
-                            Expanded(child: content),
-                            SizedBox(
-                              width: _sideWidth,
-                              child: Center(
-                                child: SingleChildScrollView(
-                                  padding: const EdgeInsets.only(right: 20),
-                                  child: buttons,
-                                ),
+    return ColoredBox(
+      color: AppColors.ground,
+      child: DefaultTextStyle(
+        style: AppText.body,
+        child: SafeArea(
+          minimum: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (sideways) top else _limited(top),
+              Expanded(
+                child: sideways && actions.isNotEmpty
+                    ? Row(
+                        children: [
+                          Expanded(child: content),
+                          SizedBox(
+                            width: _sideWidth,
+                            child: Center(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.only(right: 20),
+                                child: buttons,
                               ),
                             ),
-                          ],
-                        )
-                      : content,
+                          ),
+                        ],
+                      )
+                    : content,
+              ),
+              if (!sideways && actions.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                  child: _limited(buttons),
                 ),
-                if (!sideways && actions.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-                    child: _limited(buttons),
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
       ),

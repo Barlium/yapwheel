@@ -51,7 +51,14 @@ void main() {
       settings: AppSettings(chosenMode: mode),
     );
   }
-  golden('cockpit_portrait', portrait, padding: _notchPortrait);
+  for (final mode in ControlMode.values) {
+    golden(
+      'cockpit_portrait_${mode.name}',
+      portrait,
+      padding: _notchPortrait,
+      settings: AppSettings(chosenMode: mode),
+    );
+  }
   golden('cockpit_small', const Size(568, 320));
   golden('cockpit_tablet', const Size(1180, 820));
 

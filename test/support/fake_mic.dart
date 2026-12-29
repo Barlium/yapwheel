@@ -20,6 +20,9 @@ class FakeMic implements MicSource {
   double frequency = 440;
   double amplitude = 20000;
 
+  /// Delivers this much at once after opening, like some phones do.
+  Duration burst = Duration.zero;
+
   /// How long opening and closing take.
   Duration delay = Duration.zero;
 
@@ -40,7 +43,7 @@ class FakeMic implements MicSource {
     // ignore: close_sinks, stop() and interrupt() close it
     final chunks = _chunks = StreamController<Uint8List>(sync: true);
     var position = 0;
-    _ticker = _scheduler.every(_block, () {
+    void deliver() {
       final count = rate ~/ 50;
       final samples = [
         for (var i = 0; i < count; i++)
@@ -48,6 +51,13 @@ class FakeMic implements MicSource {
       ];
       position += count;
       chunks.add(encodePcm16(samples));
+    }
+
+    _ticker = _scheduler.every(_block, deliver);
+    _scheduler.after(_block, () {
+      for (var i = 0; i < burst.inMilliseconds ~/ 20; i++) {
+        if (isOpen) deliver();
+      }
     });
     return stream = MicStream(sampleRate: rate, chunks: chunks.stream);
   }

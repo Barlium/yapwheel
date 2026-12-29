@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'config/app_links.dart';
 import 'core/camera/camera_link.dart';
 import 'core/control/control_isolate.dart';
+import 'core/control/link_state.dart';
 import 'core/ports/gateways.dart';
 import 'core/protocol/protocol_constants.dart';
 import 'data/settings_repository.dart';
@@ -33,8 +34,10 @@ class AppServices {
     required SessionPorts ports,
   }) : session = RobotSession(ports, settings);
 
-  /// The real phone.
-  factory AppServices.device() {
+  /// The real phone. [endpointOf] leads a test to the simulator.
+  factory AppServices.device({
+    RobotEndpoint Function(String host)? endpointOf,
+  }) {
     final isIos = defaultTargetPlatform == TargetPlatform.iOS;
     return AppServices(
       settings: SettingsRepository(PreferencesStore()),
@@ -67,6 +70,7 @@ class AppServices {
         files: const SystemFilePicker(),
         soundStore: FileSoundStore(getApplicationSupportDirectory),
         practice: SimulatedRobot(),
+        endpointOf: endpointOf ?? SessionPorts.realRobot,
         connectRetryWindow: isIos
             ? ControlTiming.localNetworkRetryWindow
             : Duration.zero,

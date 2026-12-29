@@ -19,3 +19,5 @@ All notable changes. Versions follow [SemVer](https://semver.org).
 - Android keeps the traffic on the robot's Wi-Fi although it has no internet.
 - Talking through the robot, own sounds from recordings and WAV files, photos.
 - Settings, privacy and licences, diagnostics with a report, practice mode without a robot.
+- Own app icon and launch screen, transparent system bars on Android.
+- The voice is sent in a steady rhythm, even when the phone records in bursts.

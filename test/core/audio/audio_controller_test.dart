@@ -66,6 +66,23 @@ void main() {
       );
 
   group('talking', () {
+    audioTest('F-14 a burst from the microphone never sends too fast', (
+      rig,
+      time,
+    ) {
+      rig.mic.burst = const Duration(milliseconds: 800);
+      rig.audio.startTalking();
+      time.advance(3000);
+      final times = [
+        for (final time in rig.robot.audioTimes) time.inMilliseconds,
+      ];
+      for (var i = 2; i < times.length; i++) {
+        expect(times[i] - times[i - 2], greaterThan(56), reason: '$times');
+      }
+      // Old words are dropped instead of being heard late.
+      expect(rig.packets, inInclusiveRange(48, 54));
+    });
+
     for (final rate in [44100, 48000, 16000]) {
       audioTest('F-14 $rate Hz arrives at the right speed', (rig, time) {
         rig.mic.rate = rate;

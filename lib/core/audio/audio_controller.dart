@@ -7,6 +7,7 @@ import '../ports/mic_source.dart';
 import '../ports/time.dart';
 import 'clip_player.dart';
 import 'mic_line.dart';
+import 'packet_pacer.dart';
 import 'pcm.dart';
 
 enum AudioActivity { idle, talking, playing }
@@ -34,6 +35,11 @@ class AudioController {
       send: (packet) => _send(packet, clipLevel()),
       onEnd: _finish,
     );
+    _voice = PacketPacer(
+      clock: clock,
+      scheduler: scheduler,
+      send: (packet) => _send(packet, talkLevel()),
+    );
   }
 
   /// A single lost packet is not worth ending the sound.
@@ -51,6 +57,7 @@ class AudioController {
   final void Function(AudioProblem problem) onProblem;
 
   late final ClipPlayer _player;
+  late final PacketPacer _voice;
   DatagramSink? _sink;
   MicRun? _talk;
   int _run = 0;
@@ -79,9 +86,7 @@ class AudioController {
       onSamples: (samples) {
         if (!isStatusFresh()) return stop();
         level = loudness(samples);
-        packets
-            .add(encodePcm16(samples))
-            .forEach((packet) => _send(packet, talkLevel()));
+        packets.add(encodePcm16(samples)).forEach(_voice.add);
         onChange();
       },
       onEnd: (failure, {required started}) {
@@ -116,6 +121,7 @@ class AudioController {
     playing = null;
     level = 0;
     _player.stop();
+    _voice.stop();
     _talk?.end();
     _talk = null;
     _sink?.close();

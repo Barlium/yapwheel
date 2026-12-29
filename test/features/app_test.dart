@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yapwheel/core/control/link_state.dart';
@@ -307,6 +308,32 @@ void main() {
     await tester.pump();
     expect(find.byType(CockpitScreen), findsOneWidget);
     await finger.up();
+    await rig.close();
+  });
+
+  testWidgets('the system bars are transparent with dark icons', (
+    tester,
+  ) async {
+    final styles = <Map<Object?, Object?>>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemChrome.setSystemUIOverlayStyle') {
+          styles.add(call.arguments as Map<Object?, Object?>);
+        }
+        return null;
+      },
+    );
+    // Flutter remembers the style of the test before and sends only changes.
+    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
+    await tester.pump();
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final rig = await start(tester);
+    await tester.pump();
+    debugDefaultTargetPlatformOverride = null;
+    expect(styles.last['statusBarColor'], 0);
+    expect(styles.last['systemNavigationBarColor'], 0);
+    expect(styles.last['statusBarIconBrightness'], 'Brightness.dark');
     await rig.close();
   });
 }

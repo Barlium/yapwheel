@@ -95,6 +95,24 @@ void main() {
     },
   );
 
+  test('from the joystick to the packet in less than 50 ms', () async {
+    await connect();
+    final times = <int>[];
+    input.stickDown(1, 0, -.5);
+    for (var i = 0; i < 40; i++) {
+      final target = i.isEven ? 6 : 3;
+      input.stickMove(1, 0, i.isEven ? -1 : -.5);
+      final time = await until(() => model.lastCommand?.throttle == target);
+      times.add(time.inMilliseconds);
+      // Not in step with the 40 ms between two packets.
+      await Future<void>.delayed(Duration(milliseconds: 11 + 7 * (i % 5)));
+    }
+    times.sort();
+    // Half of the time counts, because other tests run at the same moment.
+    expect(times[times.length ~/ 2], lessThan(50), reason: '$times');
+    printOnFailure('$times');
+  });
+
   test(
     'SAFE-2 silence: neutral within 2.3 s, SAFE-4 until pressed again',
     () async {

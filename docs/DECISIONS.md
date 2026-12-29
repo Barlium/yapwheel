@@ -27,3 +27,4 @@ Choices that are not obvious from the code, newest last.
 | 21 | Android backups are off. | Settings and sounds stay on the device, as the privacy text says. |
 | 22 | The practice robot forgets old packets. | The simulator keeps everything for tests, which would grow without end in the app. |
 | 23 | The report is always English. | It is read by developers. |
+| 24 | The voice is sent every 58 ms, with at most four packets waiting. | On an Android emulator the microphone gave 700 ms of sound within 200 ms. Sending that at once does not match the protocol. |

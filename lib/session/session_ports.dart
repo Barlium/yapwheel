@@ -1,5 +1,6 @@
 import '../core/camera/camera_link.dart';
 import '../core/control/control_link.dart';
+import '../core/control/link_state.dart';
 import '../core/ports/datagram_sink.dart';
 import '../core/ports/gateways.dart';
 import '../core/ports/mic_source.dart';
@@ -30,6 +31,7 @@ class SessionPorts {
     required this.files,
     required this.soundStore,
     required this.practice,
+    this.endpointOf = realRobot,
     this.convertWav = convertWavInIsolate,
     this.connectRetryWindow = Duration.zero,
     this.asksForLocalNetwork = false,
@@ -51,6 +53,11 @@ class SessionPorts {
   final FilePickerGateway files;
   final SoundStore soundStore;
   final PracticeRobot practice;
+
+  /// Where a robot with this address listens. Only tests use other ports.
+  final RobotEndpoint Function(String host) endpointOf;
+
+  static RobotEndpoint realRobot(String host) => RobotEndpoint(host: host);
   final WavConverter convertWav;
 
   /// See `ControlSession.retryWindow`.
