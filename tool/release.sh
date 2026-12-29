@@ -26,7 +26,9 @@ flutter analyze
 flutter test
 
 flutter build apk --release --dart-define-from-file="$links"
-flutter build appbundle --release --dart-define-from-file="$links"
+flutter build appbundle --release --dart-define-from-file="$links" ||
+  fail "no app bundle. If it could not strip debug symbols, install \"Android \
+SDK Command-line Tools\" in Android Studio, SDK Manager, SDK Tools"
 
 version=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)
 rm -rf "$output"

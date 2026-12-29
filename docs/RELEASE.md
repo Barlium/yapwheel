@@ -30,6 +30,10 @@ git push -u origin main
    address of the repository. It is only for this link. Never put passwords or
    keys in there, everybody can read it out of the finished app.
 
+3. In Android Studio open **SDK Manager > SDK Tools** and install **Android SDK
+   Command-line Tools**. Without them Flutter builds the app bundle but reports
+   "failed to strip debug symbols".
+
 ## Every version
 
 1. Raise `version` in `pubspec.yaml` (`1.0.1+2`: name, then a number that has to

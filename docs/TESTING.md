@@ -61,6 +61,15 @@ Results on 29 December 2026 with an Android 14 emulator (arm64, no window):
 A real phone was not measured. From moving the joystick to the packet at the
 simulator it takes less than 50 ms, checked by `control_isolate_test.dart`.
 
+## On iOS
+
+On 29 December 2026, iPhone 16 simulator with iOS 18.6: the practice mode test
+in `integration_test/app_test.dart` passes. The full flow with talking **did not
+finish**: macOS first asks whether the simulator may use the microphone of the
+Mac, and without an answer the audio system of the simulator ends the app. Allow
+it under System Settings > Privacy & Security > Microphone and run it again. The
+release build without signing works. Not tried on a real iPhone.
+
 ## Do the tests notice mistakes?
 
 On 29 December 2026 each of these mistakes was put into a copy of the project,

@@ -4,6 +4,10 @@ All notable changes. Versions follow [SemVer](https://semver.org).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-29
+
+Not yet tested on a real robot.
+
 ### Added
 
 - Project setup with German and English texts, own design tokens and CI.
