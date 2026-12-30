@@ -212,7 +212,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    expect(find.textContaining('keinen Lagesensor'), findsOneWidget);
+    expect(findTextContaining('keinen Lagesensor'), findsOneWidget);
     expect(rig.session.input.isTilting, isFalse);
     await finger.up();
     await tester.pump(const Duration(seconds: 6));
@@ -322,13 +322,13 @@ void main() {
     tester,
   ) async {
     final rig = await cockpit(tester);
-    expect(find.text('~60 %'), findsOneWidget);
-    expect(find.text('5/6'), findsOneWidget);
+    expect(findText('~60 %'), findsOneWidget);
+    expect(findText('5/6'), findsOneWidget);
     rig.robot
       ..battery = 255
       ..wifi = 9;
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('–'), findsNWidgets(2));
+    expect(findText('–'), findsNWidgets(2));
     expect(find.bySemanticsLabel('Akku unbekannt'), findsOneWidget);
     await rig.close();
   });
@@ -378,7 +378,7 @@ void main() {
   testWidgets('F-12 no picture: says so, driving works', (tester) async {
     final rig = await cockpit(tester);
     await tester.pump(const Duration(milliseconds: 2300));
-    expect(find.textContaining('Warte auf das Kamerabild'), findsOneWidget);
+    expect(findTextContaining('Warte auf das Kamerabild'), findsOneWidget);
     final finger = await rig.press(ControlMode.joystick);
     expect(rig.axes, (6, 0));
     await finger.up();
@@ -390,7 +390,7 @@ void main() {
     rig.network.transport.drop();
     await tester.pump();
     await tester.pump();
-    expect(find.text('Verbindung wird neu aufgebaut'), findsOneWidget);
+    expect(findText('Verbindung wird neu aufgebaut'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Verbindung trennen').last);
     await tester.pump();
     expect(rig.phase, LinkPhase.disconnected);

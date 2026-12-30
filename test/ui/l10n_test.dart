@@ -30,15 +30,15 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('de', 'AT')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await rig.showApp(settle: true);
-    expect(find.text('Verbinden'), findsOneWidget);
+    expect(findText('Verbinden'), findsOneWidget);
     tester.platformDispatcher.localesTestValue = const [Locale('fr')];
     await tester.pumpAndSettle();
-    expect(find.text('Connect'), findsOneWidget, reason: 'unknown language');
+    expect(findText('Connect'), findsOneWidget, reason: 'unknown language');
     await rig.settings.update(
       rig.settings.value.copyWith(language: LanguageChoice.de),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Verbinden'), findsOneWidget);
+    expect(findText('Verbinden'), findsOneWidget);
     await rig.close();
   });
 }

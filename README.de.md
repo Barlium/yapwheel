@@ -9,19 +9,19 @@ Kamerabild sehen und durch ihn sprechen.
 Simulator gebaut und geprüft. Hast du den Roboter, geh bitte
 [docs/ROBOT_TEST.md](docs/ROBOT_TEST.md) durch und schreib uns, was passiert ist.
 
-![Cockpit mit Joystick, Kamerabild, Stopp und Sprechen](docs/screenshots/cockpit_joystick.png)
+![Cockpit mit Joystick, Kamerabild, Stopp und Sprechen](docs/screenshots/comic_cockpit_joystick.png)
+
+| Verbinden | Hochformat | Sounds | Einstellungen |
+|---|---|---|---|
+| ![Startbildschirm](docs/screenshots/comic_start.png) | ![Cockpit im Hochformat](docs/screenshots/comic_cockpit_portrait.png) | ![Sounds](docs/screenshots/comic_sounds.png) | ![Einstellungen](docs/screenshots/comic_settings.png) |
+
+Dieselbe App im Design „Klar“, umschaltbar in den Einstellungen:
+
+![Cockpit im Design Klar](docs/screenshots/cockpit_joystick.png)
 
 | Verbinden | Hochformat | Sounds | Einstellungen |
 |---|---|---|---|
 | ![Startbildschirm](docs/screenshots/start.png) | ![Cockpit im Hochformat](docs/screenshots/cockpit_portrait.png) | ![Sounds](docs/screenshots/sounds.png) | ![Einstellungen](docs/screenshots/settings.png) |
-
-Dieselbe App im Design „Comic“, umschaltbar in den Einstellungen:
-
-![Cockpit im Comic-Design](docs/screenshots/comic_cockpit_joystick.png)
-
-| Verbinden | Hochformat | Sounds | Einstellungen |
-|---|---|---|---|
-| ![Startbildschirm, Comic](docs/screenshots/comic_start.png) | ![Cockpit im Hochformat, Comic](docs/screenshots/comic_cockpit_portrait.png) | ![Sounds, Comic](docs/screenshots/comic_sounds.png) | ![Einstellungen, Comic](docs/screenshots/comic_settings.png) |
 
 ## Was sie kann
 
@@ -29,7 +29,7 @@ Dieselbe App im Design „Comic“, umschaltbar in den Einstellungen:
 - Kamerabild live, Fotos in deine Galerie
 - Durch den Roboter sprechen, eigene Aufnahmen und WAV-Dateien abspielen
 - Tempo-Grenze für Kinder, Layout für Linkshänder, Deutsch und Englisch
-- Zwei Designs: Klar und Comic
+- Zwei Designs: Comic (Standard) und Klar
 - Übungsmodus ohne Roboter
 - Kein Konto, keine Werbung, kein Tracking, siehe [PRIVACY.md](PRIVACY.md)
 

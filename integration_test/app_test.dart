@@ -21,6 +21,11 @@ import 'package:yapwheel/platform/io/system_time.dart';
 import 'package:yapwheel/session/diagnostics.dart';
 import 'package:yapwheel/session/robot_session.dart';
 
+/// The comic look shows some texts in capitals only.
+Finder findText(String text) => find.byWidgetPredicate(
+  (widget) => widget is Text && (widget.semanticsLabel ?? widget.data) == text,
+);
+
 /// The whole app on a device or emulator with all its plugins. The robot is
 /// the simulator in the same process. The microphone has to be allowed before,
 /// see docs/TESTING.md.
@@ -101,7 +106,7 @@ void main() {
 
     await tester.pumpWidget(YapwheelApp(services: services));
     await until(tester, 'start screen', () => shown(find.byType(StartScreen)));
-    await tester.tap(find.text('Verbinden'));
+    await tester.tap(findText('Verbinden'));
     await until(tester, 'cockpit', () => shown(find.byType(CockpitScreen)));
     await until(tester, 'picture', () => session.camera.image.value != null);
     // The screen turns and the bars disappear.
@@ -146,7 +151,7 @@ void main() {
     await until(tester, 'silence', () => !session.audio.isTalking);
 
     await tester.tap(label('Foto speichern'));
-    await until(tester, 'photo', () => shown(find.text('Foto gespeichert')));
+    await until(tester, 'photo', () => shown(findText('Foto gespeichert')));
 
     await tester.tap(label('Sounds'));
     await until(tester, 'sounds', () => shown(find.byType(SoundsScreen)));
@@ -166,7 +171,7 @@ void main() {
     await until(
       tester,
       'lost signal',
-      () => shown(find.text('Roboter meldet sich nicht')),
+      () => shown(findText('Roboter meldet sich nicht')),
     );
     expect(session.link.phase, LinkPhase.locked);
     model.statusPaused = false;
@@ -190,7 +195,7 @@ void main() {
     final session = current = services.session;
     await tester.pumpWidget(YapwheelApp(services: services));
     await until(tester, 'start screen', () => shown(find.byType(StartScreen)));
-    await tester.tap(find.text('Ohne Roboter ausprobieren'));
+    await tester.tap(findText('Ohne Roboter ausprobieren'));
     await until(tester, 'cockpit', () => shown(find.byType(CockpitScreen)));
     await until(tester, 'picture', () => session.camera.image.value != null);
     await wait(tester, 800);

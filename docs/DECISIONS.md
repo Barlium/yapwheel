@@ -33,3 +33,4 @@ Choices that are not obvious from the code, newest last.
 | 27 | All comic shapes are painted by code with fixed seeds, no pictures. | Sharp on every screen, the same in every test, and clearly our own work. |
 | 28 | A single edge of ink around light letters is made of four shadows without blur. | A real outline needs every text twice, which screen readers and tests would see. |
 | 29 | Headlines grow to at most 1.5 times with the system text size. | They are large already. At 200 % single words did not fit into a line. |
+| 30 | The comic look is the default, also after an update and for unknown stored values. Without a `LookScope` single widgets still use the clear one. | Wish of the owner. Only a look chosen by hand is stored, so everyone who never chose gets the new one. |

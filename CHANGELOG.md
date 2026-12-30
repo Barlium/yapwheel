@@ -6,8 +6,9 @@ All notable changes. Versions follow [SemVer](https://semver.org).
 
 ### Added
 
-- Second look "Comic" with ink lines, hard shadows and dots. Choose it at the
-  top of the settings, it works at once and also while driving.
+- New look "Comic" with ink lines, hard shadows and dots. It is the default. The
+  look "Clean" from before can be chosen at the top of the settings, which works
+  at once and also while driving.
 
 ### Changed
 

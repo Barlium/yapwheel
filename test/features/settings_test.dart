@@ -53,14 +53,14 @@ void main() {
       ]) {
         await tester.enterText(field, input);
         await tester.pump();
-        expect(find.textContaining(error), findsOneWidget, reason: input);
+        expect(findTextContaining(error), findsOneWidget, reason: input);
         expect(rig.settings.value.host, '192.168.10.123', reason: input);
       }
       await tester.enterText(field, 'robot.example ');
       await tester.pump();
       expect(rig.settings.value.host, 'robot.example');
       expect(rig.store.values['host'], 'robot.example');
-      expect(find.textContaining('ohne Port'), findsNothing);
+      expect(findTextContaining('ohne Port'), findsNothing);
       await rig.close();
     });
 
@@ -68,7 +68,7 @@ void main() {
       final rig = AppRig(tester);
       await rig.connect();
       await rig.show(settingsScreen(rig), size: portrait);
-      expect(find.textContaining('erst die Verbindung trennen'), findsOne);
+      expect(findTextContaining('erst die Verbindung trennen'), findsOne);
       expect(
         tester.widget<EditableText>(find.byType(EditableText)).readOnly,
         isTrue,
@@ -80,8 +80,8 @@ void main() {
       final rig = AppRig(tester, settings: manual);
       await rig.show(settingsScreen(rig), size: portrait);
       final before = rig.settings.value;
-      await tap(tester, find.text('Automatisch verbinden'));
-      await tap(tester, find.text('Bild füllt den Bildschirm'));
+      await tap(tester, findText('Automatisch verbinden'));
+      await tap(tester, findText('Bild füllt den Bildschirm'));
       expect(rig.store.values['autoConnect'], !before.autoConnect);
       expect(rig.store.values['fillScreen'], !before.fillScreen);
       await rig.close();
@@ -91,7 +91,7 @@ void main() {
       final rig = AppRig(tester, settings: manual);
       await rig.show(settingsScreen(rig), size: portrait);
       expect(
-        find.text('Inoffizielle App. Kein Produkt von Gearbox oder 2K.'),
+        findText('Inoffizielle App. Kein Produkt von Gearbox oder 2K.'),
         findsOneWidget,
       );
       await rig.close();
@@ -116,15 +116,15 @@ void main() {
     testWidgets('without an address the card is gone', (tester) async {
       final rig = AppRig(tester, settings: manual);
       await rig.show(settingsScreen(rig), size: portrait);
-      expect(find.text('Kostenlos und quelloffen'), findsNothing);
-      expect(find.text('Quellcode'), findsNothing);
+      expect(findText('Kostenlos und quelloffen'), findsNothing);
+      expect(findText('Quellcode'), findsNothing);
       await rig.close();
     });
 
     testWidgets('opens the browser at once without the robot', (tester) async {
       final rig = AppRig(tester, settings: manual, repository: repository);
       await rig.show(settingsScreen(rig), size: portrait);
-      await tap(tester, find.text('Quellcode'));
+      await tap(tester, findText('Quellcode'));
       expect(rig.gateways.opened, [repository]);
       await rig.close();
     });
@@ -133,12 +133,12 @@ void main() {
       final rig = AppRig(tester, repository: repository);
       await rig.connect();
       await rig.show(settingsScreen(rig), size: portrait);
-      await tap(tester, find.text('Quellcode'));
+      await tap(tester, findText('Quellcode'));
       expect(rig.gateways.opened, isEmpty);
-      await tap(tester, find.text('Abbrechen'));
+      await tap(tester, findText('Abbrechen'));
       expect(rig.gateways.opened, isEmpty);
-      await tap(tester, find.text('Quellcode'));
-      await tap(tester, find.text('Trotzdem öffnen'));
+      await tap(tester, findText('Quellcode'));
+      await tap(tester, findText('Trotzdem öffnen'));
       expect(rig.gateways.opened, [repository]);
       await rig.close();
     });
@@ -157,9 +157,9 @@ void main() {
         },
       );
       await rig.show(settingsScreen(rig), size: portrait);
-      await tap(tester, find.text('Quellcode'));
-      expect(find.textContaining('$repository'), findsOneWidget);
-      await tap(tester, find.text('Adresse kopieren'));
+      await tap(tester, findText('Quellcode'));
+      expect(findTextContaining('$repository'), findsOneWidget);
+      await tap(tester, findText('Adresse kopieren'));
       expect(copied, '$repository');
       await rig.close();
     });
@@ -182,7 +182,7 @@ void main() {
         ('Neigung', ControlMode.tilt),
         ('Joystick', ControlMode.joystick),
       ]) {
-        await tap(tester, find.text(name));
+        await tap(tester, findText(name));
         expect(rig.settings.value.chosenMode, mode);
       }
       await rig.close();
@@ -197,7 +197,7 @@ void main() {
       tester.semantics.increase(find.semantics.byLabel('Tempo'));
       await tester.pump();
       expect(rig.settings.value.strength, 6);
-      expect(find.text('6 von 6'), findsOneWidget);
+      expect(findText('6 von 6'), findsOneWidget);
       tester.semantics.decrease(find.semantics.byLabel('Tempo-Grenze'));
       await tester.pump();
       expect(rig.settings.value.strengthLimit, 5);
@@ -207,7 +207,7 @@ void main() {
 
     testWidgets('the value comes before the limit', (tester) async {
       final rig = await open(tester);
-      expect(find.text('6 von 31'), findsOneWidget);
+      expect(findText('6 von 31'), findsOneWidget);
       await rig.close();
     });
 
@@ -226,7 +226,7 @@ void main() {
         'invertSteering': rig.settings.value.invertSteering,
       };
       for (final MapEntry(key: text, value: key) in texts.entries) {
-        await tap(tester, find.text(text));
+        await tap(tester, findText(text));
         expect(rig.store.values[key], !old[key]!, reason: key);
       }
       await rig.close();
@@ -251,19 +251,19 @@ void main() {
         );
         await tap(
           tester,
-          find.text(
+          findText(
             isGerman ? 'Lizenzen und Datenschutz' : 'Licences and privacy',
           ),
         );
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );
-        await tap(tester, find.text(title));
+        await tap(tester, findText(title));
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );
         await tester.pump();
-        expect(find.textContaining(words), findsOneWidget);
+        expect(findTextContaining(words), findsOneWidget);
         await rig.close();
       });
     }
@@ -279,8 +279,8 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 200)),
       );
       await tester.pump();
-      expect(find.textContaining('Gabarito'), findsOneWidget);
-      await tap(tester, find.text('Python-Programm'));
+      expect(findTextContaining('Gabarito'), findsOneWidget);
+      await tap(tester, findText('Python-Programm'));
       expect(opened, isNotNull);
       await rig.close();
     });
@@ -295,28 +295,28 @@ void main() {
         DiagnosticsScreen(session: rig.session, share: rig.gateways),
         size: portrait,
       );
-      expect(find.text('Verbunden'), findsOneWidget);
-      expect(find.text('Aktuell'), findsOneWidget);
-      expect(find.textContaining('EE 01 3C 05'), findsOneWidget);
-      expect(find.text('Akku 60 %, WLAN 5 von 6'), findsOneWidget);
+      expect(findText('Verbunden'), findsOneWidget);
+      expect(findText('Aktuell'), findsOneWidget);
+      expect(findTextContaining('EE 01 3C 05'), findsOneWidget);
+      expect(findText('Akku 60 %, WLAN 5 von 6'), findsOneWidget);
       expect(
-        find.text(
+        findText(
           'AA 01 00 00 00 00 00 00 00 00 00\n'
           '00 00 00 00 00 00 00 00 00 82 BB',
         ),
         findsOneWidget,
       );
-      expect(find.text('Stillstand'), findsOneWidget);
+      expect(findText('Stillstand'), findsOneWidget);
 
-      await tap(tester, find.text('Bericht teilen'));
+      await tap(tester, findText('Bericht teilen'));
       final report = rig.gateways.shared.single;
       expect(report, contains('Yapwheel $appVersion'));
       expect(report, contains('TCP 2000, HTTP 8080, UDP 8081'));
       expect(report, contains('EE 01 3C 05'));
 
       rig.gateways.works = false;
-      await tap(tester, find.text('Bericht teilen'));
-      expect(find.textContaining('lässt sich nicht teilen'), findsOneWidget);
+      await tap(tester, findText('Bericht teilen'));
+      expect(findTextContaining('lässt sich nicht teilen'), findsOneWidget);
       await rig.close();
     });
 
@@ -331,7 +331,7 @@ void main() {
         DiagnosticsScreen(session: rig.session, share: rig.gateways),
         size: portrait,
       );
-      expect(find.text('Gas 6, Lenkung 0'), findsOneWidget);
+      expect(findText('Gas 6, Lenkung 0'), findsOneWidget);
       await rig.close();
     });
 
@@ -341,8 +341,8 @@ void main() {
         DiagnosticsScreen(session: rig.session, share: rig.gateways),
         size: portrait,
       );
-      expect(find.text('Getrennt'), findsOneWidget);
-      expect(find.text('Noch kein Paket'), findsNWidgets(2));
+      expect(findText('Getrennt'), findsOneWidget);
+      expect(findText('Noch kein Paket'), findsNWidgets(2));
       await rig.close();
     });
 
@@ -354,7 +354,7 @@ void main() {
         DiagnosticsScreen(session: rig.session, share: rig.gateways),
         size: portrait,
       );
-      expect(find.text('Akku-Byte 200, WLAN-Byte 5'), findsOneWidget);
+      expect(findText('Akku-Byte 200, WLAN-Byte 5'), findsOneWidget);
       expect(Diagnostics.of(rig.session).status!.battery, 200);
       await rig.close();
     });
@@ -367,13 +367,13 @@ void main() {
       final rig = AppRig(tester, settings: manual);
       await rig.showApp(size: portrait);
       await tap(tester, find.bySemanticsLabel('Einstellungen'));
-      await tap(tester, find.text('Übungsmodus'));
+      await tap(tester, findText('Übungsmodus'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(rig.practice.isRunning, isTrue);
       expect(find.byType(CockpitScreen), findsOneWidget);
       expect(find.byType(SettingsScreen), findsNothing);
       expect(rig.session.isPractice, isTrue);
-      expect(find.textContaining('Übung'), findsWidgets);
+      expect(findTextContaining('Übung'), findsWidgets);
       await tester.tap(find.bySemanticsLabel('Verbindung trennen'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -387,8 +387,8 @@ void main() {
       rig.practice.works = false;
       await rig.showApp(size: portrait);
       await tap(tester, find.bySemanticsLabel('Einstellungen'));
-      await tap(tester, find.text('Übungsmodus'));
-      expect(find.textContaining('startet nicht'), findsOneWidget);
+      await tap(tester, findText('Übungsmodus'));
+      expect(findTextContaining('startet nicht'), findsOneWidget);
       expect(rig.phase, LinkPhase.disconnected);
       await rig.close();
     });
@@ -398,9 +398,9 @@ void main() {
     final rig = AppRig(tester, settings: manual);
     await rig.showApp(size: portrait);
     await tap(tester, find.bySemanticsLabel('Einstellungen'));
-    await tap(tester, find.text('Sprache'));
-    await tap(tester, find.text('English'));
-    expect(find.text('Language'), findsOneWidget);
+    await tap(tester, findText('Sprache'));
+    await tap(tester, findText('English'));
+    expect(findText('Language'), findsOneWidget);
     expect(rig.store.values['locale'], 'en');
     await rig.close();
   });

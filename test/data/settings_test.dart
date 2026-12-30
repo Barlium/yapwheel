@@ -26,7 +26,7 @@ void main() {
       'haptics': true,
       'autoConnect': true,
       'fillScreen': true,
-      'look': 'clear',
+      'look': 'comic',
       'locale': 'system',
     });
     expect(settings.controlMode(), ControlMode.joystick);
@@ -48,7 +48,7 @@ void main() {
       haptics: false,
       autoConnect: false,
       fillScreen: false,
-      look: LookChoice.comic,
+      look: LookChoice.clear,
       language: LanguageChoice.en,
     );
     await SettingsRepository(store).update(changed);
@@ -73,15 +73,15 @@ void main() {
     expect((await loaded({'strength': 1 << 40})).strength, 6);
   });
 
-  test('N-15 the look is saved, everything unknown is clear', () async {
+  test('N-15 the look is saved, everything unknown is comic', () async {
     for (final look in LookChoice.values) {
       final store = FakeSettingsStore();
       await SettingsRepository(store).update(AppSettings(look: look));
       expect((await loaded(store.values)).look, look);
     }
-    expect((await loaded({'look': 'comic'})).look, LookChoice.comic);
-    for (final wrong in ['Comic', '', 1, true, null]) {
-      expect((await loaded({'look': wrong})).look, LookChoice.clear);
+    expect((await loaded({'look': 'clear'})).look, LookChoice.clear);
+    for (final wrong in ['Clear', '', 1, true, null]) {
+      expect((await loaded({'look': wrong})).look, LookChoice.comic);
     }
   });
 

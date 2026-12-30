@@ -59,6 +59,14 @@ Finder findText(String text) => find.byWidgetPredicate(
 /// Smaller screens have no room for the longest words at 200 %.
 bool hasRoomForWords(Size size) => size.shortestSide >= 390;
 
+/// Like [findText], but [part] is enough.
+Finder findTextContaining(String part) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text &&
+      (widget.semanticsLabel ?? widget.data ?? '').contains(part),
+  description: 'text with "$part"',
+);
+
 /// All shown words that are broken in the middle because they are too wide.
 List<String> brokenWords(WidgetTester tester) => [
   for (final element in find.byType(RichText).evaluate())

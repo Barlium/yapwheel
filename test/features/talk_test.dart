@@ -60,14 +60,14 @@ void main() {
       final talk = await hold(tester);
       expect(rig.axes, (6, 0));
       expect(rig.robot.audioPackets.length, greaterThan(3));
-      expect(find.text(notice), findsOneWidget);
+      expect(findText(notice), findsOneWidget);
       await drive.up();
       expect(rig.axes, (0, 0));
       expect(rig.session.audio.isTalking, isTrue);
       await talk.up();
       await tester.pump();
       expect(rig.session.audio.isTalking, isFalse);
-      expect(find.text(notice), findsNothing);
+      expect(findText(notice), findsNothing);
       await rig.close();
     });
 
@@ -173,12 +173,12 @@ void main() {
       rig.gate.state = PermissionResult.denied;
       final drive = await rig.press(ControlMode.joystick);
       final talk = await hold(tester);
-      expect(find.textContaining('braucht Yapwheel das Mikrofon'), findsOne);
+      expect(findTextContaining('braucht Yapwheel das Mikrofon'), findsOne);
       expect(rig.axes, (0, 0), reason: 'the question covers the controls');
       expect(rig.gate.log, isEmpty);
       await talk.up();
       await drive.up();
-      await tester.tap(find.text('Weiter'));
+      await tester.tap(findText('Weiter'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(rig.gate.log, ['request']);
@@ -195,7 +195,7 @@ void main() {
         ..answer = PermissionResult.denied;
       final talk = await hold(tester);
       await talk.up();
-      await tester.tap(find.text('Abbrechen'));
+      await tester.tap(findText('Abbrechen'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(rig.gate.log, isEmpty);
@@ -212,11 +212,11 @@ void main() {
         ..answer = PermissionResult.blocked;
       final talk = await hold(tester);
       await talk.up();
-      await tester.tap(find.text('Weiter'));
+      await tester.tap(findText('Weiter'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.textContaining('Das Mikrofon ist gesperrt'), findsOneWidget);
-      await tester.tap(find.text('Einstellungen des Handys öffnen'));
+      expect(findTextContaining('Das Mikrofon ist gesperrt'), findsOneWidget);
+      await tester.tap(findText('Einstellungen des Handys öffnen'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(rig.gate.log, ['request', 'settings']);
@@ -227,10 +227,10 @@ void main() {
       final rig = await cockpit(tester);
       rig.mic.failure = MicFailure.busy;
       final talk = await hold(tester);
-      expect(find.textContaining('gerade nicht verfügbar'), findsOneWidget);
+      expect(findTextContaining('gerade nicht verfügbar'), findsOneWidget);
       await talk.up();
       await tester.pump(const Duration(seconds: 6));
-      expect(find.textContaining('gerade nicht verfügbar'), findsNothing);
+      expect(findTextContaining('gerade nicht verfügbar'), findsNothing);
       await rig.close();
     });
   });
@@ -244,10 +244,10 @@ void main() {
       await tester.tap(button());
       await tester.pump();
       await tester.pump();
-      expect(find.text('Foto gespeichert'), findsOneWidget);
+      expect(findText('Foto gespeichert'), findsOneWidget);
       expect(practiceFrames(), contains(equals(rig.gateways.photos.single)));
       await tester.pump(const Duration(seconds: 2));
-      expect(find.text('Foto gespeichert'), findsNothing);
+      expect(findText('Foto gespeichert'), findsNothing);
       await rig.close();
     });
 
@@ -274,7 +274,7 @@ void main() {
         await tester.tap(button());
         await tester.pump();
         await tester.pump();
-        expect(find.textContaining(text), findsOneWidget);
+        expect(findTextContaining(text), findsOneWidget);
         await tester.pump(const Duration(seconds: 6));
         await rig.close();
       });

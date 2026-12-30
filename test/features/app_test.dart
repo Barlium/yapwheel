@@ -42,16 +42,16 @@ void main() {
       tester,
       arrange: (rig) => rig.robot.statusPaused = true,
     );
-    expect(find.text('192.168.10.123'), findsOneWidget);
-    await tester.tap(find.text('Verbinden'));
+    expect(findText('192.168.10.123'), findsOneWidget);
+    await tester.tap(findText('Verbinden'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 20));
     expect(find.byType(ConnectingScreen), findsOneWidget);
-    expect(find.text('Warte auf die erste Meldung'), findsOneWidget);
-    expect(find.text('Startet'), findsOneWidget);
-    expect(find.textContaining('Prüf den Schalter'), findsNothing);
+    expect(findText('Warte auf die erste Meldung'), findsOneWidget);
+    expect(findText('Startet'), findsOneWidget);
+    expect(findTextContaining('Prüf den Schalter'), findsNothing);
     await tester.pump(const Duration(milliseconds: 5100));
-    expect(find.textContaining('Prüf den Schalter'), findsOneWidget);
+    expect(findTextContaining('Prüf den Schalter'), findsOneWidget);
     rig.robot.statusPaused = false;
     await tester.pump(second);
     await tester.pump();
@@ -70,11 +70,11 @@ void main() {
       tester,
       arrange: (rig) => rig.network.connectDelay = const Duration(seconds: 2),
     );
-    await tester.tap(find.text('Verbinden'));
+    await tester.tap(findText('Verbinden'));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Verbindung wird aufgebaut'), findsOneWidget);
-    expect(find.text('Kommt danach'), findsOneWidget);
-    await tester.tap(find.text('Abbrechen'));
+    expect(findText('Verbindung wird aufgebaut'), findsOneWidget);
+    expect(findText('Kommt danach'), findsOneWidget);
+    await tester.tap(findText('Abbrechen'));
     await tester.pump(const Duration(seconds: 3));
     expect(find.byType(StartScreen), findsOneWidget);
     expect(rig.phase, LinkPhase.disconnected);
@@ -97,23 +97,23 @@ void main() {
           tester,
           arrange: (rig) => rig.network.connectFailure = kind,
         );
-        await tester.tap(find.text('Verbinden'));
+        await tester.tap(findText('Verbinden'));
         await tester.pump(second);
         expect(find.byType(FailureScreen), findsOneWidget);
         expect(
-          find.text('Unter 192.168.10.123 antwortet kein Roboter.'),
+          findText('Unter 192.168.10.123 antwortet kein Roboter.'),
           findsOneWidget,
         );
         final all = [
           for (final text in titles.values.toSet())
-            if (find.text(text).evaluate().isNotEmpty)
-              (tester.getTopLeft(find.text(text)).dy, text),
+            if (findText(text).evaluate().isNotEmpty)
+              (tester.getTopLeft(findText(text)).dy, text),
         ]..sort((a, b) => a.$1.compareTo(b.$1));
         expect(all.first.$2, title);
-        expect(find.textContaining('Exception'), findsNothing);
+        expect(findTextContaining('Exception'), findsNothing);
 
         rig.network.connectFailure = null;
-        await tester.tap(find.text('Noch einmal verbinden'));
+        await tester.tap(findText('Noch einmal verbinden'));
         await tester.pump(second);
         await tester.pump();
         expect(find.byType(CockpitScreen), findsOneWidget);
@@ -126,7 +126,7 @@ void main() {
         tester,
         arrange: (rig) => rig.binder.result = BindResult.timeout,
       );
-      await tester.tap(find.text('Verbinden'));
+      await tester.tap(findText('Verbinden'));
       await tester.pump();
       await tester.pump();
       expect(find.byType(FailureScreen), findsOneWidget);
@@ -144,7 +144,7 @@ void main() {
       await rig.connect();
       rig.binder.loseWifi();
       await tester.pump();
-      expect(find.textContaining('ist abgebrochen'), findsOneWidget);
+      expect(findTextContaining('ist abgebrochen'), findsOneWidget);
       await rig.close();
     });
   });
@@ -207,12 +207,12 @@ void main() {
       arrange: (rig) =>
           rig.network.connectFailure = LinkFailureKind.unreachable,
     );
-    await tester.tap(find.text('Verbinden'));
+    await tester.tap(findText('Verbinden'));
     await tester.pump(const Duration(seconds: 14));
     expect(find.byType(ConnectingScreen), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     expect(find.byType(FailureScreen), findsOneWidget);
-    expect(find.textContaining('iPhone: Einstellungen'), findsOneWidget);
+    expect(findTextContaining('iPhone: Einstellungen'), findsOneWidget);
     expect(rig.network.transports.length, inInclusiveRange(14, 16));
     debugDefaultTargetPlatformOverride = null;
     await rig.close();
@@ -222,11 +222,11 @@ void main() {
     tester,
   ) async {
     final rig = await start(tester);
-    final button = find.text('WLAN-Einstellungen öffnen');
+    final button = findText('WLAN-Einstellungen öffnen');
     await tester.tap(button);
     await tester.pump(second);
     expect(rig.binder.settingsOpened, 1);
-    expect(find.text('Verstanden'), findsNothing);
+    expect(findText('Verstanden'), findsNothing);
 
     rig.binder.canOpenSettings = false;
     for (final (platform, text) in [
@@ -237,11 +237,11 @@ void main() {
       await tester.tap(button);
       await tester.pump();
       await tester.pump(second);
-      expect(find.textContaining(text), findsOneWidget);
-      await tester.tap(find.text('Verstanden'));
+      expect(findTextContaining(text), findsOneWidget);
+      await tester.tap(findText('Verstanden'));
       await tester.pump();
       await tester.pump(second);
-      expect(find.textContaining(text), findsNothing);
+      expect(findTextContaining(text), findsNothing);
     }
     debugDefaultTargetPlatformOverride = null;
     await rig.close();
@@ -316,7 +316,7 @@ void main() {
   ) async {
     final rig = await start(tester);
     expect((rig.device.isImmersive, rig.device.awake), (false, false));
-    await tester.tap(find.text('Verbinden'));
+    await tester.tap(findText('Verbinden'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(CockpitScreen), findsOneWidget);
     expect((rig.device.isImmersive, rig.device.awake), (true, true));

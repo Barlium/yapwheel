@@ -40,30 +40,30 @@ void main() {
 
   testWidgets('N-05 empty: one sentence and both buttons', (tester) async {
     final rig = await open(tester, filled: false);
-    expect(find.textContaining('Noch keine Sounds'), findsOneWidget);
-    expect(find.text('Datei importieren'), findsOneWidget);
-    expect(find.text('Neu aufnehmen'), findsOneWidget);
+    expect(findTextContaining('Noch keine Sounds'), findsOneWidget);
+    expect(findText('Datei importieren'), findsOneWidget);
+    expect(findText('Neu aufnehmen'), findsOneWidget);
     await rig.close();
   });
 
   testWidgets('N-05 plays, counts down, ends by tapping again', (tester) async {
     final rig = await open(tester);
     await tap(tester, find.bySemanticsLabel('Hallo zusammen abspielen'));
-    expect(find.text('Läuft, noch 2 s'), findsOneWidget);
+    expect(findText('Läuft, noch 2 s'), findsOneWidget);
     final count = rig.robot.audioPackets.length;
     expect(count, greaterThan(4));
     // Starting another one replaces it.
     await tap(tester, find.bySemanticsLabel('Fanfare abspielen'));
     expect(find.bySemanticsLabel('Hallo zusammen anhalten'), findsNothing);
     await tap(tester, find.bySemanticsLabel('Fanfare anhalten'));
-    expect(find.text('3,2 s'), findsOneWidget);
+    expect(findText('3,2 s'), findsOneWidget);
     expect(rig.session.audio.controller.playing, isNull);
     await rig.close();
   });
 
   testWidgets('N-05 without the robot playing is off', (tester) async {
     final rig = await open(tester, connected: false);
-    expect(find.textContaining('muss der Roboter verbunden'), findsOneWidget);
+    expect(findTextContaining('muss der Roboter verbunden'), findsOneWidget);
     await tap(tester, find.bySemanticsLabel('Fanfare abspielen'));
     expect(rig.session.audio.controller.playing, isNull);
     await rig.close();
@@ -72,9 +72,9 @@ void main() {
   testWidgets('N-05 imports a file and names it nicely', (tester) async {
     final rig = await open(tester, filled: false);
     rig.gateways.offer('Guten_Morgen  du.WAV', writeWav(tone(1)));
-    await tap(tester, find.text('Datei importieren'));
-    expect(find.text('Guten Morgen du'), findsOneWidget);
-    expect(find.text('1,0 s'), findsOneWidget);
+    await tap(tester, findText('Datei importieren'));
+    expect(findText('Guten Morgen du'), findsOneWidget);
+    expect(findText('1,0 s'), findsOneWidget);
     expect(rig.soundStore.files, hasLength(1));
     await rig.close();
   });
@@ -83,13 +83,13 @@ void main() {
     tester,
   ) async {
     final rig = await open(tester, filled: false);
-    final import = find.text('Datei importieren');
+    final import = findText('Datei importieren');
     await tap(tester, import);
     expect(rig.session.sounds.problem, isNull);
 
     rig.gateways.offer('song.wav', Uint8List.fromList('ID3xxxx'.codeUnits));
     await tap(tester, import);
-    expect(find.textContaining('keine WAV-Datei'), findsOneWidget);
+    expect(findTextContaining('keine WAV-Datei'), findsOneWidget);
 
     rig.gateways.offer(
       'x.wav',
@@ -97,16 +97,16 @@ void main() {
       size: SoundLimits.maxImportBytes + 1,
     );
     await tap(tester, import);
-    expect(find.textContaining('Höchstens 50 MB'), findsOneWidget);
+    expect(findTextContaining('Höchstens 50 MB'), findsOneWidget);
 
     rig.gateways.offer('x.wav', writeWav(tone(61)));
     await tap(tester, import);
-    expect(find.textContaining('Höchstens 60 Sekunden'), findsOneWidget);
+    expect(findTextContaining('Höchstens 60 Sekunden'), findsOneWidget);
 
     rig.gateways.offer('x.wav', writeWav(tone(1)));
     rig.soundStore.failure = const StorageException(full: true);
     await tap(tester, import);
-    expect(find.textContaining('Kein Speicherplatz'), findsOneWidget);
+    expect(findTextContaining('Kein Speicherplatz'), findsOneWidget);
     expect(rig.session.sounds.sounds, isEmpty);
 
     rig.soundStore.failure = null;
@@ -118,18 +118,18 @@ void main() {
 
   testWidgets('N-05 records, also without the robot', (tester) async {
     final rig = await open(tester, connected: false, filled: false);
-    await tap(tester, find.text('Neu aufnehmen'));
+    await tap(tester, findText('Neu aufnehmen'));
     await tester.pump(const Duration(seconds: 2));
-    expect(find.textContaining('Aufnahme läuft, 2 s'), findsOneWidget);
-    await tap(tester, find.text('Aufnahme beenden'));
-    expect(find.text('Aufnahme 1'), findsOneWidget);
+    expect(findTextContaining('Aufnahme läuft, 2 s'), findsOneWidget);
+    await tap(tester, findText('Aufnahme beenden'));
+    expect(findText('Aufnahme 1'), findsOneWidget);
     final wav = rig.soundStore.files.values.single;
     expect(decodePcm16(readOwnWav(wav)).length, closeTo(2.3 * 11025, 400));
 
-    await tester.tap(find.text('Neu aufnehmen'));
+    await tester.tap(findText('Neu aufnehmen'));
     await tester.pump(const Duration(milliseconds: 100));
-    await tap(tester, find.text('Aufnahme beenden'));
-    expect(find.textContaining('zu kurz'), findsOneWidget);
+    await tap(tester, findText('Aufnahme beenden'));
+    expect(findTextContaining('zu kurz'), findsOneWidget);
     await rig.close();
   });
 
@@ -140,9 +140,9 @@ void main() {
     rig.gate
       ..state = PermissionResult.denied
       ..answer = PermissionResult.denied;
-    await tap(tester, find.text('Neu aufnehmen'));
-    expect(find.textContaining('bleibt auf diesem Gerät'), findsOneWidget);
-    await tap(tester, find.text('Weiter'));
+    await tap(tester, findText('Neu aufnehmen'));
+    expect(findTextContaining('bleibt auf diesem Gerät'), findsOneWidget);
+    await tap(tester, findText('Weiter'));
     expect(rig.session.sounds.recorder.isRecording, isFalse);
     await tap(tester, find.bySemanticsLabel('Fanfare abspielen'));
     expect(rig.session.sounds.playingId, isNotNull);
@@ -151,7 +151,7 @@ void main() {
 
   testWidgets('N-05 the background ends and keeps a recording', (tester) async {
     final rig = await open(tester, filled: false);
-    await tap(tester, find.text('Neu aufnehmen'));
+    await tap(tester, findText('Neu aufnehmen'));
     await tester.pump(const Duration(seconds: 1));
     rig.session.appStateChanged(resumed: false, hidden: false);
     await tester.pump(const Duration(milliseconds: 100));
@@ -164,21 +164,21 @@ void main() {
     final rig = await open(tester);
     await tap(tester, find.bySemanticsLabel('Fanfare bearbeiten'));
     await tester.enterText(find.byType(EditableText), '  ');
-    await tap(tester, find.text('Speichern'));
-    expect(find.text('Gib einen Namen ein.'), findsOneWidget);
+    await tap(tester, findText('Speichern'));
+    expect(findText('Gib einen Namen ein.'), findsOneWidget);
     await tester.enterText(find.byType(EditableText), ' Tusch ');
-    await tap(tester, find.text('Speichern'));
-    expect(find.text('Tusch'), findsOneWidget);
+    await tap(tester, findText('Speichern'));
+    expect(findText('Tusch'), findsOneWidget);
 
     await tap(tester, find.bySemanticsLabel('Tusch bearbeiten'));
-    await tap(tester, find.text('Löschen'));
-    expect(find.text('„Tusch“ löschen?'), findsOneWidget);
-    await tap(tester, find.text('Abbrechen'));
-    expect(find.text('Tusch'), findsOneWidget);
+    await tap(tester, findText('Löschen'));
+    expect(findText('„Tusch“ löschen?'), findsOneWidget);
+    await tap(tester, findText('Abbrechen'));
+    expect(findText('Tusch'), findsOneWidget);
     await tap(tester, find.bySemanticsLabel('Tusch bearbeiten'));
-    await tap(tester, find.text('Löschen'));
-    await tap(tester, find.text('Löschen'));
-    expect(find.text('Tusch'), findsNothing);
+    await tap(tester, findText('Löschen'));
+    await tap(tester, findText('Löschen'));
+    expect(findText('Tusch'), findsNothing);
     expect(rig.soundStore.files, hasLength(3));
     await rig.close();
   });
@@ -188,7 +188,7 @@ void main() {
     tester.semantics.increase(find.semantics.byLabel('Lautstärke'));
     await tester.pump();
     expect(rig.store.values['clipLevel'], 50);
-    expect(find.text('50 %'), findsOneWidget);
+    expect(findText('50 %'), findsOneWidget);
     await rig.close();
   });
 
@@ -196,7 +196,7 @@ void main() {
     final rig = await open(tester);
     rig.soundStore.files.clear();
     await tap(tester, find.bySemanticsLabel('Fanfare abspielen'));
-    expect(find.textContaining('lässt sich nicht lesen'), findsOneWidget);
+    expect(findTextContaining('lässt sich nicht lesen'), findsOneWidget);
     for (final (index, count) in [
       ('{broken', 0),
       ('{"a": 1}', 0),

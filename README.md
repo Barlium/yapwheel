@@ -9,19 +9,19 @@ its camera and talk through it.
 simulator. If you own the robot, please go through
 [docs/ROBOT_TEST.md](docs/ROBOT_TEST.md) and tell us what happened.
 
-![Cockpit with joystick, camera picture, stop and talk](docs/screenshots/cockpit_joystick.png)
+![Cockpit with joystick, camera picture, stop and talk](docs/screenshots/comic_cockpit_joystick.png)
+
+| Connect | Portrait | Sounds | Settings |
+|---|---|---|---|
+| ![Start screen](docs/screenshots/comic_start.png) | ![Cockpit in portrait](docs/screenshots/comic_cockpit_portrait.png) | ![Sounds](docs/screenshots/comic_sounds.png) | ![Settings](docs/screenshots/comic_settings.png) |
+
+The same app in the look "Clean", chosen in the settings:
+
+![Cockpit in the clean look](docs/screenshots/cockpit_joystick.png)
 
 | Connect | Portrait | Sounds | Settings |
 |---|---|---|---|
 | ![Start screen](docs/screenshots/start.png) | ![Cockpit in portrait](docs/screenshots/cockpit_portrait.png) | ![Sounds](docs/screenshots/sounds.png) | ![Settings](docs/screenshots/settings.png) |
-
-The same app in the look "Comic", chosen in the settings:
-
-![Cockpit in the comic look](docs/screenshots/comic_cockpit_joystick.png)
-
-| Connect | Portrait | Sounds | Settings |
-|---|---|---|---|
-| ![Start screen, comic](docs/screenshots/comic_start.png) | ![Cockpit in portrait, comic](docs/screenshots/comic_cockpit_portrait.png) | ![Sounds, comic](docs/screenshots/comic_sounds.png) | ![Settings, comic](docs/screenshots/comic_settings.png) |
 
 ## What it can do
 
@@ -29,7 +29,7 @@ The same app in the look "Comic", chosen in the settings:
 - Live camera picture, photos into your gallery
 - Talk through the robot, play your own recordings and WAV files
 - Speed limit for children, left-handed layout, German and English
-- Two looks: Clean and Comic
+- Two looks: Comic (default) and Clean
 - Practice mode without a robot
 - No account, no advertising, no tracking, see [PRIVACY.md](PRIVACY.md)
 

@@ -25,7 +25,7 @@ class AppSettings {
     this.haptics = true,
     this.autoConnect = true,
     this.fillScreen = true,
-    this.look = LookChoice.clear,
+    this.look = LookChoice.comic,
     this.language = LanguageChoice.system,
     this.hasConnected = false,
   });

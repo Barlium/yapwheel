@@ -13,8 +13,19 @@ void main() {
   AppLook lookOnScreen(WidgetTester tester, Type screen) =>
       AppLook.of(tester.element(find.byType(screen).last));
 
-  testWidgets('N-15 the look changes at once and is saved', (tester) async {
+  testWidgets('N-15 the first start shows the comic look', (tester) async {
     final rig = AppRig(tester, settings: manual);
+    await rig.showApp(settle: true);
+    expect(lookOnScreen(tester, AppPage), AppLook.comic);
+    expect(rig.store.values, isNot(contains('look')));
+    await rig.close();
+  });
+
+  testWidgets('N-15 the look changes at once and is saved', (tester) async {
+    final rig = AppRig(
+      tester,
+      settings: manual.copyWith(look: LookChoice.clear),
+    );
     await rig.showApp(settle: true);
     await tester.tap(find.bySemanticsLabel('Einstellungen'));
     await tester.pumpAndSettle();
