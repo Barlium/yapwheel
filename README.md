@@ -5,9 +5,10 @@
 Unofficial remote control app for a one-wheeled RC robot: drive it, see through
 its camera and talk through it.
 
-**Not yet tested on a real robot.** The app was built and tested against a
-simulator. If you own the robot, please go through
-[docs/ROBOT_TEST.md](docs/ROBOT_TEST.md) and tell us what happened.
+**Works with the real robot.** The maintainer tested the Android version with one
+in December 2026. If you own the robot, please go through
+[docs/ROBOT_TEST.md](docs/ROBOT_TEST.md) too and tell us what happened, because
+other phones may behave differently.
 
 ![Cockpit with joystick, camera picture, stop and talk](docs/screenshots/comic_cockpit_joystick.png)
 

@@ -48,8 +48,9 @@ git push -u origin main
 ## GitHub
 
 Create a release from the tag, add the **APK** and `SHA256SUMS.txt`, and copy the
-lines from the changelog. As long as [ROBOT_TEST.md](ROBOT_TEST.md) is open,
-write: "Not yet tested on a real robot."
+lines from the changelog. If something that
+moves the robot changed since the last test with a real one
+([ROBOT_TEST.md](ROBOT_TEST.md)), say so there.
 
 Google is introducing
 [developer verification](https://developer.android.com/developer-verification)

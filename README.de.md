@@ -5,9 +5,10 @@
 Inoffizielle Steuerungs-App für einen RC-Roboter auf einem Rad: fahren,
 Kamerabild sehen und durch ihn sprechen.
 
-**Noch nicht an einem echten Roboter getestet.** Die App wurde mit einem
-Simulator gebaut und geprüft. Hast du den Roboter, geh bitte
-[docs/ROBOT_TEST.md](docs/ROBOT_TEST.md) durch und schreib uns, was passiert ist.
+**Funktioniert mit dem echten Roboter.** Der Betreuer des Projekts hat die
+Android-Version im Dezember 2026 mit einem getestet. Wenn du den Roboter hast,
+geh bitte trotzdem [docs/ROBOT_TEST.md](docs/ROBOT_TEST.md) durch und schreib
+uns, was passiert ist. Andere Handys können sich anders verhalten.
 
 ![Cockpit mit Joystick, Kamerabild, Stopp und Sprechen](docs/screenshots/comic_cockpit_joystick.png)
 

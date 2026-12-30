@@ -4,7 +4,7 @@ All notable changes. Versions follow [SemVer](https://semver.org).
 
 ## [1.0.0] - 2026-12-30
 
-Not yet tested on a real robot.
+Android version tested with a real robot by the maintainer.
 
 ### Added
 

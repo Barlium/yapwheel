@@ -1,7 +1,8 @@
 # Test with a real robot
 
-**Not yet tested on a real robot.** The protocol comes from a desktop program
-whose own tests do not prove that it works with a real device either.
+**Result so far:** in December 2026 the maintainer tested the Android version with
+a real robot and reported that everything works. The results of the single steps
+were not written down, so the boxes below stay open for more reports.
 
 Go through the list in this order and report the result with the issue template
 "Result from a real robot".
