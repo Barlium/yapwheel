@@ -107,6 +107,9 @@ abstract class AppLook {
   Decoration joystickKnob(Color color);
   CustomPainter joystickBase(Color color);
 
+  /// A bar that is filled up to [share], from 0 to 1.
+  CustomPainter progress(double share);
+
   /// The arrow that points up after [quarterTurns] to the left.
   Widget driveArrow(String icon, int quarterTurns);
 

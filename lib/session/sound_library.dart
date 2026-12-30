@@ -1,25 +1,20 @@
 import 'dart:async';
-import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/audio/import_run.dart';
 import '../core/audio/sound_recorder.dart';
 import '../core/audio/wav.dart';
+import '../core/ports/audio_decoder.dart';
 import '../core/ports/gateways.dart';
 import '../core/ports/mic_source.dart';
 import '../core/ports/stores.dart';
 import '../core/protocol/protocol_constants.dart';
 import '../data/sound_repository.dart';
 import 'session_audio.dart';
-
-typedef WavConverter = Future<Uint8List> Function(Uint8List file);
-
-/// Converting a long file takes a moment and must not freeze driving.
-Future<Uint8List> convertWavInIsolate(Uint8List file) =>
-    Isolate.run(() => importWav(file));
+import 'wav_converter.dart';
 
 enum SoundProblem {
-  notWav,
   unsupported,
   broken,
   empty,
@@ -38,6 +33,7 @@ class SoundLibrary extends ChangeNotifier {
     required this.repository,
     required this.files,
     required this.convert,
+    required this.decoder,
     required SessionAudio audio,
   }) : _audio = audio {
     recorder = SoundRecorder(
@@ -51,15 +47,25 @@ class SoundLibrary extends ChangeNotifier {
 
   static const _maxNameLength = 60;
 
+  /// Share of the bar for decoding, the rest is for converting.
+  static const _decodingShare = .6;
+
   final SoundRepository repository;
   final FilePickerGateway files;
   final WavConverter convert;
+  final AudioDecoder decoder;
   final SessionAudio _audio;
   late final SoundRecorder recorder;
 
   /// What went wrong last. Any new action clears it.
   SoundProblem? problem;
+
+  /// Also while the user is still looking for a file.
   bool isImporting = false;
+
+  /// The picked file, until it is converted or stopped.
+  ImportRun? get running => _running;
+  ImportRun? _running;
   String _recordingName = '';
 
   List<Sound> get sounds => repository.value;
@@ -68,21 +74,56 @@ class SoundLibrary extends ChangeNotifier {
 
   Future<void> load() => _guard(repository.load);
 
-  /// Lets the user pick a WAV file. Does nothing when they cancel.
+  /// Lets the user pick an audio file. Does nothing when they cancel.
   Future<void> importFile() async {
     if (isImporting) return;
     isImporting = true;
     await _guard(() async {
       final file = await files.pickSound();
-      if (file == null) return;
+      if (file == null || _isDisposed) return;
       if (file.size > SoundLimits.maxImportBytes) {
         throw const WavException(WavProblem.tooBig);
       }
-      final pcm = await convert(await file.read());
-      await repository.add(cleanName(file.name), pcm);
+      final run = _running = ImportRun(
+        cleanName(file.name),
+        onChange: notifyListeners,
+      );
+      notifyListeners();
+      try {
+        final pcm = await run.unlessCancelled(_convert(file, run));
+        _running = null;
+        await repository.add(run.name, pcm);
+      } on ImportCancelled {
+        // Wanted by the user.
+      } finally {
+        _running = null;
+      }
     });
     isImporting = false;
-    notifyListeners();
+    if (!_isDisposed) notifyListeners();
+  }
+
+  void cancelImport() => _running?.cancel();
+
+  /// WAV is read by the app itself. Everything else, also unusual kinds of
+  /// WAV, goes through the decoders of the phone first.
+  Future<Uint8List> _convert(PickedFile file, ImportRun run) async {
+    final bytes = await file.read();
+    if (run.isCancelled) throw const ImportCancelled();
+    if (bytes.length > SoundLimits.maxImportBytes) {
+      throw const WavException(WavProblem.tooBig);
+    }
+    if (isWav(bytes)) {
+      try {
+        return await convert(bytes, run);
+      } on WavException catch (error) {
+        if (error.problem != WavProblem.unsupported) rethrow;
+      }
+    }
+    run.startPart(_decodingShare);
+    final wav = await decoder.decode(bytes, run, limit: SoundLimits.maxImport);
+    run.startPart(1);
+    return convert(wav, run);
   }
 
   /// File name without its ending, as a name for people.
@@ -142,8 +183,7 @@ class SoundLibrary extends ChangeNotifier {
       await action();
     } on WavException catch (error) {
       problem = switch (error.problem) {
-        WavProblem.notWav => SoundProblem.notWav,
-        WavProblem.unsupported => SoundProblem.unsupported,
+        WavProblem.notWav || WavProblem.unsupported => SoundProblem.unsupported,
         WavProblem.broken => SoundProblem.broken,
         WavProblem.empty => SoundProblem.empty,
         WavProblem.tooLong => SoundProblem.tooLong,
@@ -160,6 +200,7 @@ class SoundLibrary extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    cancelImport();
     recorder.cancel();
     repository
       ..removeListener(notifyListeners)

@@ -1,6 +1,8 @@
 @Tags(['golden'])
 library;
 
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yapwheel/data/app_settings.dart';
@@ -40,6 +42,27 @@ void main() {
   }
 
   for (final look in LookChoice.values) {
+    testWidgets('sound import ${look.name}', (tester) async {
+      final rig = AppRig(tester, settings: AppSettings(look: look));
+      await fillSounds(rig);
+      await rig.connect();
+      await rig.show(
+        SoundsScreen(session: rig.session),
+        size: const Size(390, 844),
+        padding: const EdgeInsets.fromLTRB(0, 48, 0, 20),
+      );
+      rig.gateways.offer('Guten_Morgen.mp3', Uint8List(8));
+      await tester.tap(find.bySemanticsLabel('Datei importieren'));
+      await tester.pump(const Duration(milliseconds: 200));
+      rig.decoder.run!.report(.75);
+      await tester.pump();
+      await expectLater(
+        find.byKey(appRigScreen),
+        matchesGoldenFile(goldenFile('sounds_import', look)),
+      );
+      await rig.close();
+    });
+
     testWidgets('sound dialogs ${look.name}', (tester) async {
       final rig = AppRig(tester, settings: AppSettings(look: look));
       await fillSounds(rig);

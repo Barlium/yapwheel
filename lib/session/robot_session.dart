@@ -45,6 +45,7 @@ class RobotSession extends ChangeNotifier {
       repository: SoundRepository(_ports.soundStore),
       files: _ports.files,
       convert: _ports.convertWav,
+      decoder: _ports.decoder,
       audio: audio,
     );
     settings.addListener(_applySettings);

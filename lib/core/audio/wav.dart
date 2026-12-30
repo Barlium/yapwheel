@@ -16,25 +16,42 @@ class WavException implements Exception {
   String toString() => 'WavException(${problem.name})';
 }
 
+bool isWav(Uint8List file) =>
+    file.length >= 12 &&
+    String.fromCharCodes(file, 0, 4) == 'RIFF' &&
+    String.fromCharCodes(file, 8, 12) == 'WAVE';
+
 /// Turns a WAV file of the user into what the robot plays: 11,025 Hz, mono,
-/// 16 bit, peaks at -1 dBFS. Throws a [WavException].
-Uint8List importWav(Uint8List file) {
+/// 16 bit, peaks at -1 dBFS. Throws a [WavException]. [onProgress] gets
+/// the finished share.
+Uint8List importWav(Uint8List file, {void Function(double share)? onProgress}) {
   if (file.length > SoundLimits.maxImportBytes) {
     throw const WavException(WavProblem.tooBig);
   }
   final (rate, samples) = _WavReader(file).read();
   final resampler = Resampler(rate);
-  final converted = [...resampler.process(samples), ...resampler.finish()];
+  final converted = <double>[];
+  for (var start = 0; start < samples.length; start += _block) {
+    final end = min(start + _block, samples.length);
+    converted.addAll(
+      resampler.process(Float64List.sublistView(samples, start, end)),
+    );
+    onProgress?.call(end / samples.length);
+  }
+  converted.addAll(resampler.finish());
   final peak = converted.fold(0.0, (peak, value) => max(peak, value.abs()));
   if (peak < 1) throw const WavException(WavProblem.empty);
   final gain = 32767 * pow(10, -1 / 20) / peak;
   return encodePcm16([for (final value in converted) value * gain]);
 }
 
+/// Samples between two reports.
+const _block = 32768;
+
 const _headerBytes = 44;
 
-/// A WAV file in the robot's format.
-Uint8List writeWav(Uint8List pcm) {
+/// A mono WAV file with 16 bit, usually in the robot's format.
+Uint8List writeWav(Uint8List pcm, {int rate = AudioFormat.sampleRate}) {
   final file = Uint8List(_headerBytes + pcm.length)
     ..setAll(0, 'RIFF'.codeUnits)
     ..setAll(8, 'WAVEfmt '.codeUnits)
@@ -45,8 +62,8 @@ Uint8List writeWav(Uint8List pcm) {
     ..setUint32(16, 16, Endian.little)
     ..setUint16(20, 1, Endian.little)
     ..setUint16(22, 1, Endian.little)
-    ..setUint32(24, AudioFormat.sampleRate, Endian.little)
-    ..setUint32(28, AudioFormat.sampleRate * 2, Endian.little)
+    ..setUint32(24, rate, Endian.little)
+    ..setUint32(28, rate * 2, Endian.little)
     ..setUint16(32, 2, Endian.little)
     ..setUint16(34, 16, Endian.little)
     ..setUint32(40, pcm.length, Endian.little);
@@ -77,9 +94,7 @@ class _WavReader {
 
   /// Sample rate and mono samples in 16-bit scale.
   (int, Float64List) read() {
-    if (_file.length < 12 || _tag(0) != 'RIFF' || _tag(8) != 'WAVE') {
-      throw const WavException(WavProblem.notWav);
-    }
+    if (!isWav(_file)) throw const WavException(WavProblem.notWav);
     var offset = 12;
     while (offset + 8 <= _file.length) {
       final tag = _tag(offset);

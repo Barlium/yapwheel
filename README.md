@@ -27,7 +27,8 @@ The same app in the look "Clean", chosen in the settings:
 
 - Drive with a joystick, arrows, by tilting the phone or with a keyboard
 - Live camera picture, photos into your gallery
-- Talk through the robot, play your own recordings and WAV files
+- Talk through the robot, play your own recordings and audio
+  files (WAV, MP3, M4A and whatever else your phone can decode)
 - Speed limit for children, left-handed layout, German and English
 - Two looks: Comic (default) and Clean
 - Practice mode without a robot

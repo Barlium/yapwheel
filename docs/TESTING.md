@@ -50,6 +50,7 @@ flutter build apk --debug
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb shell pm grant app.yapwheel.controller android.permission.RECORD_AUDIO
 flutter test integration_test/app_test.dart
+flutter test integration_test/decoder_test.dart
 flutter drive --profile --driver=test_driver/integration_test.dart \
   --target=integration_test/performance_test.dart
 ```
@@ -69,6 +70,10 @@ The profile build in both looks on the same emulator, 30 December 2026:
 | Pictures shown, the simulator sends 20 per second | 19.9 | 20.1 |
 | Building a frame, median / 90 % | 0.2 / 0.4 ms | 0.3 / 0.7 ms |
 | Drawing a frame, median / 90 % | 14.5 / 17.7 ms | 16.4 / 18.7 ms |
+
+`decoder_test.dart` feeds small files into the real decoders of the phone. All
+8 tests passed on the Android 14 emulator and the iOS 17 simulator, 30 December
+2026.
 
 The long test in `app_test.dart` needs a running microphone in the emulator. Do
 not start it with `-no-audio`. `flutter test` removes the app at the end, so the

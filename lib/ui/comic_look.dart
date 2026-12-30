@@ -448,6 +448,15 @@ class ComicLook extends AppLook {
   );
 
   @override
+  CustomPainter progress(double share) => InkProgress(
+    share: share,
+    color: _yellow,
+    track: _colors.sliderTrack,
+    ink: _ink,
+    dots: _buttonDots,
+  );
+
+  @override
   Widget driveArrow(String icon, int quarterTurns) => SizedBox.square(
     dimension: 28,
     child: CustomPaint(

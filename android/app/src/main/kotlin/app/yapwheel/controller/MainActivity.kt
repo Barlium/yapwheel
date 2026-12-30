@@ -6,19 +6,23 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     private var network: NetworkChannel? = null
     private var device: DeviceChannel? = null
+    private var decoder: DecoderChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         network = NetworkChannel(this, messenger)
         device = DeviceChannel(this, messenger)
+        decoder = DecoderChannel(messenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         network?.dispose()
         device?.dispose()
+        decoder?.dispose()
         network = null
         device = null
+        decoder = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

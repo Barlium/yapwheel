@@ -136,6 +136,7 @@ class AppRig {
   final gateways = FakeGateways();
   final practice = FakePracticeRobot();
   final soundStore = FakeSoundStore();
+  final decoder = FakeAudioDecoder();
   late final mic = FakeMic(scheduler);
   late final WidgetClock clock;
   late final RobotModel robot;
@@ -167,9 +168,10 @@ class AppRig {
     permissions: gate,
     gallery: gateways,
     files: gateways,
+    decoder: decoder,
     soundStore: soundStore,
     practice: practice,
-    convertWav: (file) async => importWav(file),
+    convertWav: (file, run) async => importWav(file),
     asksForLocalNetwork: asksForLocalNetwork,
     connectRetryWindow: connectRetryWindow,
   );

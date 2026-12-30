@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 
+import 'halftone.dart';
 import 'ink_paths.dart';
 
 Paint inkLine(Color color, double width) => Paint()
@@ -136,6 +137,71 @@ class InkDial extends CustomPainter {
   @override
   bool shouldRepaint(InkDial old) =>
       old.color != color || old.ink != ink || old.accent != accent;
+}
+
+/// A box that fills up with colour behind a slanted edge.
+class InkProgress extends CustomPainter {
+  const InkProgress({
+    required this.share,
+    required this.color,
+    required this.track,
+    required this.ink,
+    required this.dots,
+  });
+
+  final double share;
+  final Color color, track, ink;
+  final Halftone dots;
+
+  static const _line = 2.5;
+  static const _shadow = 2.0;
+  static const _slant = 7.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Rect.fromLTRB(
+      _line / 2,
+      _line / 2,
+      size.width - _shadow - _line / 2,
+      size.height - _shadow - _line / 2,
+    );
+    canvas
+      ..drawRect(
+        box.inflate(_line / 2).translate(_shadow, _shadow),
+        Paint()..color = ink,
+      )
+      ..drawRect(box, Paint()..color = track);
+    if (share > 0) {
+      final x = box.left + (box.width + _slant) * share;
+      final fill = Path()
+        ..addPolygon([
+          box.topLeft,
+          Offset(x, box.top),
+          Offset(x - _slant, box.bottom),
+          box.bottomLeft,
+        ], true);
+      canvas
+        ..save()
+        ..clipRect(box)
+        ..drawPath(fill, Paint()..color = color)
+        ..save()
+        ..clipPath(fill);
+      dots.paint(canvas, box);
+      canvas
+        ..restore()
+        ..drawLine(
+          Offset(x, box.top),
+          Offset(x - _slant, box.bottom),
+          inkLine(ink, _line),
+        )
+        ..restore();
+    }
+    canvas.drawRect(box, inkLine(ink, _line)..strokeJoin = StrokeJoin.miter);
+  }
+
+  @override
+  bool shouldRepaint(InkProgress old) =>
+      old.share != share || old.color != color;
 }
 
 /// The knob of the joystick, drawn for a width of 70.

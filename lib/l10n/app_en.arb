@@ -156,7 +156,7 @@
   "audioSendFailed": "The sound does not reach the robot. Check the connection.",
   "openAppSettings": "Open phone settings",
   "soundsIntro": "The robot plays your own recordings through its speaker.",
-  "soundsEmpty": "No sounds yet. Record one or import a WAV file.",
+  "soundsEmpty": "No sounds yet. Record one or import an audio file.",
   "soundPlay": "Play {name}",
   "@soundPlay": {
     "placeholders": {
@@ -238,8 +238,16 @@
     }
   },
   "deleteText": "The sound will be gone.",
-  "wavNotWav": "This is not a WAV file. Yapwheel can only import WAV.",
-  "wavUnsupported": "This WAV format does not work. Save the file as a regular PCM WAV.",
+  "importRunning": "Converting “{name}”",
+  "@importRunning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "importProgress": "Progress",
+  "wavUnsupported": "This file cannot be converted here. Try MP3, M4A or WAV.",
   "wavBroken": "The file is damaged. Use another one.",
   "wavEmpty": "There is no sound in the file.",
   "wavTooLong": "The sound is too long. 60 seconds at most.",

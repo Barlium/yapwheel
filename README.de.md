@@ -27,7 +27,8 @@ Dieselbe App im Design „Klar“, umschaltbar in den Einstellungen:
 
 - Fahren mit Joystick, Pfeilen, durch Neigen des Handys oder mit Tastatur
 - Kamerabild live, Fotos in deine Galerie
-- Durch den Roboter sprechen, eigene Aufnahmen und WAV-Dateien abspielen
+- Durch den Roboter sprechen, eigene Aufnahmen und Audiodateien abspielen
+  (WAV, MP3, M4A und was dein Gerät sonst noch umwandeln kann)
 - Tempo-Grenze für Kinder, Layout für Linkshänder, Deutsch und Englisch
 - Zwei Designs: Comic (Standard) und Klar
 - Übungsmodus ohne Roboter

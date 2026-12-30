@@ -6,6 +6,8 @@ All notable changes. Versions follow [SemVer](https://semver.org).
 
 ### Added
 
+- Import of MP3, M4A, FLAC and other audio files, not only WAV. A bar shows the
+  progress, and the import can be cancelled.
 - New look "Comic" with ink lines, hard shadows and dots. It is the default. The
   look "Clean" from before can be chosen at the top of the settings, which works
   at once and also while driving.

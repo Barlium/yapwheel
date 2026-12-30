@@ -9,13 +9,18 @@ import 'package:yapwheel/core/ports/permission_gate.dart';
 import 'package:yapwheel/core/ports/stores.dart';
 import 'package:yapwheel/core/protocol/protocol_constants.dart';
 import 'package:yapwheel/data/app_settings.dart';
+import 'package:yapwheel/features/sounds/import_card.dart';
 import 'package:yapwheel/features/sounds/sounds_screen.dart';
+import 'package:yapwheel/ui/progress_bar.dart';
 
 import '../support/app_rig.dart';
 
 void main() {
   Uint8List tone(double seconds) =>
       encodePcm16(List.filled((seconds * 11025).round(), 9000));
+
+  /// Not a WAV, so the decoder of the phone gets it.
+  final other = Uint8List.fromList('ID3 anything else'.codeUnits);
 
   Future<AppRig> open(
     WidgetTester tester, {
@@ -87,9 +92,13 @@ void main() {
     await tap(tester, import);
     expect(rig.session.sounds.problem, isNull);
 
-    rig.gateways.offer('song.wav', Uint8List.fromList('ID3xxxx'.codeUnits));
+    rig.gateways.offer('song.wav', other);
     await tap(tester, import);
-    expect(findTextContaining('keine WAV-Datei'), findsOneWidget);
+    rig.decoder.fail(WavProblem.unsupported);
+    await tester.pump();
+    await tester.pump();
+    expect(findTextContaining('Versuch MP3, M4A oder WAV'), findsOneWidget);
+    expect(find.byType(ImportCard), findsNothing);
 
     rig.gateways.offer(
       'x.wav',
@@ -113,6 +122,66 @@ void main() {
     await tap(tester, import);
     expect(rig.session.sounds.sounds, hasLength(1));
     expect(rig.session.sounds.problem, isNull);
+    await rig.close();
+  });
+
+  testWidgets('N-16 other formats: progress, then a new sound', (tester) async {
+    final rig = await open(tester, filled: false);
+    rig.gateways.offer('Mein_Lied.mp3', other);
+    await tap(tester, findText('Datei importieren'));
+    expect(findText('„Mein Lied“ wird umgewandelt'), findsOneWidget);
+    expect(findText('0 %'), findsOneWidget);
+    rig.decoder.run!.report(.5);
+    await tester.pump();
+    expect(findText('30 %'), findsOneWidget);
+    final bar = tester.getSemantics(find.byType(ProgressBar));
+    expect(bar.label, 'Fortschritt');
+    expect(bar.value, '30 %');
+    // A second import or a recording has to wait.
+    await tap(tester, findText('Neu aufnehmen'));
+    expect(rig.session.sounds.recorder.isRecording, isFalse);
+
+    rig.decoder.finish(writeWav(tone(1), rate: 22050));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(ImportCard), findsNothing);
+    expect(findText('Mein Lied'), findsOneWidget);
+    expect(findText('0,5 s'), findsOneWidget);
+    await rig.close();
+  });
+
+  for (final look in LookChoice.values) {
+    testWidgets('N-16 cancel ends the import at once, ${look.name}', (
+      tester,
+    ) async {
+      final rig = await open(tester, filled: false);
+      await rig.settings.update(rig.settings.value.copyWith(look: look));
+      rig.gateways.offer('song.mp3', other);
+      await tap(tester, findText('Datei importieren'));
+      final run = rig.decoder.run!;
+      await tap(tester, findText('Abbrechen'));
+      expect(run.isCancelled, isTrue);
+      expect(find.byType(ImportCard), findsNothing);
+      // The late answer changes nothing, and the next import works.
+      rig.decoder.finish(writeWav(tone(1)));
+      await tester.pump();
+      expect(rig.session.sounds.sounds, isEmpty);
+      expect(rig.session.sounds.problem, isNull);
+      await tap(tester, findText('Datei importieren'));
+      expect(find.byType(ImportCard), findsOneWidget);
+      rig.decoder.finish(writeWav(tone(1)));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(rig.session.sounds.sounds, hasLength(1));
+      await rig.close();
+    });
+  }
+
+  testWidgets('N-16 driving goes on while a file is converted', (tester) async {
+    final rig = await open(tester, filled: false);
+    rig.gateways.offer('song.mp3', other);
+    await tap(tester, findText('Datei importieren'));
+    final before = rig.robot.commands.length;
+    await tester.pump(const Duration(seconds: 1));
+    expect(rig.robot.commands.length, greaterThan(before + 5));
     await rig.close();
   });
 
@@ -221,6 +290,8 @@ void main() {
     testWidgets('fits everywhere at 200 %, ${look.name}', (tester) async {
       final rig = await open(tester);
       await rig.settings.update(rig.settings.value.copyWith(look: look));
+      rig.gateways.offer('Guten Morgen zusammen.mp3', other);
+      await tap(tester, findText('Datei importieren'));
       for (final locale in ['de', 'en']) {
         for (final size in const [
           Size(320, 568),

@@ -370,7 +370,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get soundsEmpty =>
-      'Noch keine Sounds. Nimm einen auf oder importiere eine WAV-Datei.';
+      'Noch keine Sounds. Nimm einen auf oder importiere eine Audiodatei.';
 
   @override
   String soundPlay({required String name}) {
@@ -446,12 +446,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deleteText => 'Der Sound ist danach weg.';
 
   @override
-  String get wavNotWav =>
-      'Das ist keine WAV-Datei. Yapwheel kann nur WAV importieren.';
+  String importRunning({required String name}) {
+    return '„$name“ wird umgewandelt';
+  }
+
+  @override
+  String get importProgress => 'Fortschritt';
 
   @override
   String get wavUnsupported =>
-      'Dieses WAV-Format geht nicht. Speichere die Datei als normales PCM-WAV.';
+      'Diese Datei lässt sich hier nicht umwandeln. Versuch MP3, M4A oder WAV.';
 
   @override
   String get wavBroken => 'Die Datei ist beschädigt. Nimm eine andere.';

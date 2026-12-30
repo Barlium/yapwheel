@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:yapwheel/core/audio/import_run.dart';
+import 'package:yapwheel/core/audio/wav.dart';
 import 'package:yapwheel/core/control/link_state.dart';
+import 'package:yapwheel/core/ports/audio_decoder.dart';
 import 'package:yapwheel/core/ports/gateways.dart';
 import 'package:yapwheel/core/ports/network_binder.dart';
 import 'package:yapwheel/core/ports/permission_gate.dart';
@@ -162,6 +165,26 @@ class FakeGateways
   Future<bool> open(Uri url) async {
     if (works) opened.add(url);
     return works;
+  }
+}
+
+/// Decodes when the test says so.
+class FakeAudioDecoder implements AudioDecoder {
+  ImportRun? run;
+  var _answer = Completer<Uint8List>();
+
+  void finish(Uint8List wav) => _answer.complete(wav);
+  void fail(WavProblem problem) => _answer.completeError(WavException(problem));
+
+  @override
+  Future<Uint8List> decode(
+    Uint8List file,
+    ImportRun run, {
+    required Duration limit,
+  }) {
+    this.run = run;
+    _answer = Completer();
+    return _answer.future;
   }
 }
 

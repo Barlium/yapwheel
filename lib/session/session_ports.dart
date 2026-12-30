@@ -1,6 +1,7 @@
 import '../core/camera/camera_link.dart';
 import '../core/control/control_link.dart';
 import '../core/control/link_state.dart';
+import '../core/ports/audio_decoder.dart';
 import '../core/ports/datagram_sink.dart';
 import '../core/ports/gateways.dart';
 import '../core/ports/mic_source.dart';
@@ -10,7 +11,7 @@ import '../core/ports/practice_robot.dart';
 import '../core/ports/stores.dart';
 import '../core/ports/tilt_source.dart';
 import '../core/ports/time.dart';
-import 'sound_library.dart';
+import 'wav_converter.dart';
 
 /// Everything a [RobotSession] needs from outside.
 class SessionPorts {
@@ -29,6 +30,7 @@ class SessionPorts {
     required this.permissions,
     required this.gallery,
     required this.files,
+    required this.decoder,
     required this.soundStore,
     required this.practice,
     this.endpointOf = realRobot,
@@ -51,6 +53,7 @@ class SessionPorts {
   final PermissionGate permissions;
   final GallerySink gallery;
   final FilePickerGateway files;
+  final AudioDecoder decoder;
   final SoundStore soundStore;
   final PracticeRobot practice;
 

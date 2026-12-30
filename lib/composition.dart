@@ -9,6 +9,7 @@ import 'core/ports/gateways.dart';
 import 'core/protocol/protocol_constants.dart';
 import 'data/settings_repository.dart';
 import 'platform/device_channel.dart';
+import 'platform/io/channel_audio_decoder.dart';
 import 'platform/io/file_sound_store.dart';
 import 'platform/io/http_camera_source.dart';
 import 'platform/io/system_time.dart';
@@ -68,6 +69,7 @@ class AppServices {
         permissions: const ChannelPermissionGate(),
         gallery: const GalGallerySink(),
         files: const SystemFilePicker(),
+        decoder: ChannelAudioDecoder(getTemporaryDirectory),
         soundStore: FileSoundStore(getApplicationSupportDirectory),
         practice: SimulatedRobot(),
         endpointOf: endpointOf ?? SessionPorts.realRobot,

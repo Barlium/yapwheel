@@ -11,6 +11,7 @@ import '../../ui/app_page.dart';
 import '../../ui/app_text.dart';
 import '../../ui/microphone_question.dart';
 import '../../ui/slider_row.dart';
+import 'import_card.dart';
 import 'sound_row.dart';
 
 /// N-05: the user's own sounds.
@@ -77,6 +78,8 @@ class SoundsScreen extends StatelessWidget {
         _Hint(texts.soundsIntro),
         if (library.problem case final problem?)
           _Notice(_problemText(problem, texts)),
+        if (library.running case final run?)
+          ImportCard(run: run, onCancel: library.cancelImport),
         if (recorder.isRecording)
           _Notice(texts.recording(seconds: recorder.length.inSeconds)),
         if (sounds.isEmpty)
@@ -120,7 +123,6 @@ class SoundsScreen extends StatelessWidget {
 
   String _problemText(SoundProblem problem, AppLocalizations texts) =>
       switch (problem) {
-        SoundProblem.notWav => texts.wavNotWav,
         SoundProblem.unsupported => texts.wavUnsupported,
         SoundProblem.broken => texts.wavBroken,
         SoundProblem.empty => texts.wavEmpty,

@@ -254,6 +254,9 @@ class ClearLook extends AppLook {
   CustomPainter joystickBase(Color color) => _JoystickBase(color);
 
   @override
+  CustomPainter progress(double share) => _ProgressLine(share);
+
+  @override
   Widget driveArrow(String icon, int quarterTurns) =>
       AppIcon(icon, color: _paper, strokeWidth: 2.8);
 
@@ -277,6 +280,33 @@ class ClearLook extends AppLook {
         ),
     ],
   );
+}
+
+class _ProgressLine extends CustomPainter {
+  const _ProgressLine(this.share);
+
+  final double share;
+
+  static const _thickness = 8.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    void line(double width, Color color) => canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, (size.height - _thickness) / 2, width, _thickness),
+        const Radius.circular(_thickness / 2),
+      ),
+      Paint()..color = color,
+    );
+    line(size.width, _colors.sliderTrack);
+    // Never narrower than round.
+    if (share > 0) {
+      line(_thickness + (size.width - _thickness) * share, _colors.slider);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ProgressLine old) => old.share != share;
 }
 
 class _JoystickBase extends CustomPainter {
