@@ -1,4 +1,4 @@
-# Privacy / Datenschutz
+# Yapwheel: Privacy Policy / Datenschutzerklärung
 
 [English](#english) · [Deutsch](#deutsch)
 
@@ -31,6 +31,10 @@ Vibration: for feedback while driving.
 
 Only you send the diagnostics report, and you see where it goes. It contains the address of the robot, technical values and error messages. The button “Source code” opens your browser. The rules of that website apply there.
 
+## Who offers this app
+
+Yapwheel is offered by Barlium. Questions about privacy: info@mossmonaut.com
+
 # Deutsch
 
 Yapwheel sammelt keine Daten. Es gibt kein Konto, keine Werbung, keine Auswertung deines Verhaltens und keine Absturzberichte an andere.
@@ -57,3 +61,7 @@ Vibration: für Rückmeldungen beim Fahren.
 ## Wenn du selbst etwas weitergibst
 
 Den Diagnosebericht verschickst nur du, und du siehst vorher, wohin. Er enthält die Adresse des Roboters, technische Werte und Fehlermeldungen. Der Knopf „Quellcode“ öffnet deinen Browser. Dort gelten die Regeln der Webseite.
+
+## Wer diese App anbietet
+
+Yapwheel wird von Barlium angeboten. Fragen zum Datenschutz: info@mossmonaut.com

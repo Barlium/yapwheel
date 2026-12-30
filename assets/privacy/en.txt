@@ -17,3 +17,6 @@ Vibration: for feedback while driving.
 
 # When you pass something on yourself
 Only you send the diagnostics report, and you see where it goes. It contains the address of the robot, technical values and error messages. The button “Source code” opens your browser. The rules of that website apply there.
+
+# Who offers this app
+Yapwheel is offered by Barlium. Questions about privacy: info@mossmonaut.com

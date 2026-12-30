@@ -17,3 +17,6 @@ Vibration: für Rückmeldungen beim Fahren.
 
 # Wenn du selbst etwas weitergibst
 Den Diagnosebericht verschickst nur du, und du siehst vorher, wohin. Er enthält die Adresse des Roboters, technische Werte und Fehlermeldungen. Der Knopf „Quellcode“ öffnet deinen Browser. Dort gelten die Regeln der Webseite.
+
+# Wer diese App anbietet
+Yapwheel wird von Barlium angeboten. Fragen zum Datenschutz: info@mossmonaut.com

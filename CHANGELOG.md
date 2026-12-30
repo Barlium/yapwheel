@@ -2,23 +2,7 @@
 
 All notable changes. Versions follow [SemVer](https://semver.org).
 
-## [Unreleased]
-
-### Added
-
-- Import of MP3, M4A, FLAC and other audio files, not only WAV. A bar shows the
-  progress, and the import can be cancelled.
-- New look "Comic" with ink lines, hard shadows and dots. It is the default. The
-  look "Clean" from before can be chosen at the top of the settings, which works
-  at once and also while driving.
-
-### Changed
-
-- The look "Clean" uses the fonts Gabarito and Figtree instead of Barlow.
-- Very large system texts no longer break words in the middle on phones from
-  390 dp wide.
-
-## [1.0.0] - 2026-12-29
+## [1.0.0] - 2026-12-30
 
 Not yet tested on a real robot.
 
@@ -40,3 +24,9 @@ Not yet tested on a real robot.
 - Own app icon and launch screen, transparent system bars on Android.
 - The voice is sent in a steady rhythm, even when the phone records in bursts.
 - Scripts for the signing key and the release, guides for installing and releasing.
+- Import of MP3, M4A, FLAC and other audio files, not only WAV. A bar shows the
+  progress, and the import can be cancelled.
+- New look "Comic" with ink lines, hard shadows and dots. It is the default. The
+  look "Clean" can be chosen at the top of the settings, which works at once and
+  also while driving.
+- Privacy policy with provider and contact.
