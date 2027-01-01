@@ -10,6 +10,11 @@ Android-Version im Dezember 2026 mit einem getestet. Wenn du den Roboter hast,
 geh bitte trotzdem [docs/ROBOT_TEST.md](docs/ROBOT_TEST.md) durch und schreib
 uns, was passiert ist. Andere Handys können sich anders verhalten.
 
+Yapwheel ist kostenlos. Wenn dir die App gefällt, kannst du mir einen Kaffee
+ausgeben:
+
+[![Unterstütz mich auf Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/mossmonaut)
+
 ![Cockpit mit Joystick, Kamerabild, Stopp und Sprechen](docs/screenshots/comic_cockpit_joystick.png)
 
 | Verbinden | Hochformat | Sounds | Einstellungen |

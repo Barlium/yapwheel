@@ -10,6 +10,10 @@ in December 2026. If you own the robot, please go through
 [docs/ROBOT_TEST.md](docs/ROBOT_TEST.md) too and tell us what happened, because
 other phones may behave differently.
 
+Yapwheel is free. If you like it, you can buy me a coffee:
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/mossmonaut)
+
 ![Cockpit with joystick, camera picture, stop and talk](docs/screenshots/comic_cockpit_joystick.png)
 
 | Connect | Portrait | Sounds | Settings |
