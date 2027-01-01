@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/tolerant_golden_comparator.dart';
 
 /// Real fonts instead of boxes, for layout and golden images.
 ///
@@ -22,6 +25,13 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       loader.addFont(font('$family-$weight'));
     }
     await loader.load();
+  }
+  final comparator = goldenFileComparator;
+  if (Platform.environment['CI'] == 'true' &&
+      comparator is LocalFileComparator) {
+    goldenFileComparator = TolerantGoldenComparator(
+      comparator.basedir.resolve('flutter_test_config.dart'),
+    );
   }
   await testMain();
 }

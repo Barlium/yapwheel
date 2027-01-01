@@ -26,7 +26,8 @@ jobs:
             | sudo tar -xz -C /usr/local/bin gitleaks
       - run: tool/check_repo.sh
 
-  # Golden images were made on macOS and are only compared there.
+  # Golden images were made on macOS and are only compared there. With CI=true,
+  # which GitHub sets, test/flutter_test_config.dart allows tiny differences.
   test:
     runs-on: macos-latest
     steps:

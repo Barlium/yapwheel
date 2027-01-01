@@ -26,4 +26,6 @@ features and looks.
 - No sounds, graphics, logos, fonts or names of the game the robot comes from.
   Write "robot". `tool/check_repo.sh` checks this.
 - Golden images are made on macOS: `flutter test --update-goldens`.
+  Local runs compare exactly. The CI accepts up to 0.5 % different pixels,
+  because other macOS versions smooth letters slightly differently.
 - Your contribution is published under the [MIT licence](LICENSE).
